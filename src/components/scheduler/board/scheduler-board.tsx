@@ -6,9 +6,18 @@
 // open drawers too. View, filter, range and week live in the URL (the route
 // passes them); ?copy=1 (Rotations › Copy this week instead) opens Copy week.
 import { useEffect, useMemo } from "react";
+import { Link } from "@tanstack/react-router";
+import { Plus } from "lucide-react";
+import { Button } from "@/components/ui/button";
 import { useCurrentOrg } from "@/hooks/use-org";
 import { addDaysKey, dayKey, parseLocalDate, weekStartKey } from "@/lib/scheduler/time";
-import { weekDays, type FilterKey, type Range, type View } from "@/lib/scheduler/board-model";
+import {
+  homeCode,
+  weekDays,
+  type FilterKey,
+  type Range,
+  type View,
+} from "@/lib/scheduler/board-model";
 import { NectarFocusBanner } from "@/components/nectar/nectar-focus-banner";
 import { NeedsBanner } from "@/components/scheduler/needs/needs-banner";
 import { ReasonDialog } from "@/components/scheduler/settings/reason-dialog";
@@ -32,8 +41,16 @@ export type BoardSearch = {
 };
 
 const EMPTY = {
-  homes:
-    "No homes or programs yet. Add one in Settings › Homes, or switch to Team members or Clients.",
+  homes: (
+    <div className="flex flex-col items-center gap-3">
+      <span>No homes or programs yet.</span>
+      <Button asChild>
+        <Link to="/dashboard/settings/homes" search={{ add: true }}>
+          <Plus className="h-4 w-4" /> Add a home
+        </Link>
+      </Button>
+    </div>
+  ),
   staff: "No team members yet.",
   clients: "No clients with an active code this week.",
 };
@@ -128,7 +145,11 @@ export function SchedulerBoard({
               <BoardGrid
                 rows={buildRows(board, search.view, search.show, outlook.data ?? [])}
                 view={search.view}
-                empty={EMPTY[search.view]}
+                empty={
+                  search.view === "homes" && board.data.teams.some((t) => homeCode(t.team_type))
+                    ? "No homes or programs match this filter."
+                    : EMPTY[search.view]
+                }
               />
               <p className="px-4 py-2 text-xs text-[var(--hive-text-muted)]">
                 Dashed = draft · red = open · grey = cancelled · gold edge = changed, not sent.
