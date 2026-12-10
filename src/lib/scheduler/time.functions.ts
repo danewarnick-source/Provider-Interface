@@ -20,9 +20,9 @@ import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { requireCategory } from "@/lib/access/require";
 import { padMemberId } from "@/lib/evv-codes";
-import { guardShiftRows, SHIFT_COLUMNS, type ShiftRowIn } from "@/lib/scheduler/shift-guard.server";
+import { checkShiftRows, SHIFT_COLUMNS, type ShiftRowIn } from "@/lib/scheduler/shift-guard.server";
 import { loadStaffNames } from "@/lib/scheduler/staff-lookup";
-import { addedEntry, correctionEntry, punchProblem } from "@/lib/scheduler/time-punches";
+import { addedEntry, correctionEntry, punchProblem, ruleNotes } from "@/lib/scheduler/time-punches";
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Db = any;
@@ -151,7 +151,10 @@ export const addPunch = createServerFn({ method: "POST" })
       if (error) throw new Error(error.message);
       if (has?.length) throw new Error("This shift already has a punch. Fix that one in Time.");
     }
-    const warnings = await guardShiftRows(
+    // Time already worked is a fact: the rules still run, but with the
+    // required reason nothing blocks it (Dane, Dec 10). Every finding is kept
+    // in the punch's history and shown back to the admin.
+    const { findings } = await checkShiftRows(
       supabase,
       org,
       [
@@ -167,6 +170,7 @@ export const addPunch = createServerFn({ method: "POST" })
       ],
       { reason },
     );
+    const warnings = ruleNotes(findings);
 
     const [{ data: orgRow }, { data: client }] = await Promise.all([
       supabase.from("organizations").select("dhhs_provider_id").eq("id", org).maybeSingle(),
@@ -219,6 +223,7 @@ export const addPunch = createServerFn({ method: "POST" })
             at: now,
             to: { in: data.clock_in, out: data.clock_out },
             reason,
+            ruleNotes: warnings,
           }),
         ],
       })

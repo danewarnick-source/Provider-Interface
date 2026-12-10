@@ -213,6 +213,8 @@ export function addedEntry(a: {
   at: string;
   to: { in: string; out: string };
   reason: string;
+  /** Scheduler rule findings the reason overrode (kept for audit). */
+  ruleNotes?: string[];
 }) {
   return {
     kind: "admin_punch_added",
@@ -221,7 +223,17 @@ export function addedEntry(a: {
     at: a.at,
     to: { clock_in: a.to.in, clock_out: a.to.out },
     reason: a.reason,
+    ...(a.ruleNotes?.length ? { rule_notes: a.ruleNotes } : {}),
   };
+}
+
+/**
+ * The rule findings on an admin-added punch, as plain lines. Time already
+ * worked never blocks: blocks and warnings alike become notes, blocks first.
+ */
+export function ruleNotes(findings: readonly { level: string; message: string }[]): string[] {
+  const rank = (l: string) => (l === "block" ? 0 : 1);
+  return [...new Set([...findings].sort((x, y) => rank(x.level) - rank(y.level)).map((f) => f.message))];
 }
 
 const FIELD: Record<string, string> = {
@@ -264,7 +276,11 @@ export function historyLines(
     if (e.kind === "admin_punch_added")
       return {
         at: str(e.at) || null,
-        text: `${str(e.by_name) || "An admin"} added this punch (${span(e.to as Obj)}).${why}`,
+        text: `${str(e.by_name) || "An admin"} added this punch (${span(e.to as Obj)}).${why}${
+          Array.isArray(e.rule_notes) && e.rule_notes.length
+            ? ` Rules noted: ${(e.rule_notes as unknown[]).map(String).join(" ")}`
+            : ""
+        }`,
       };
     if (str(e.field_changed)) {
       const who = str(e.admin) || "An admin";

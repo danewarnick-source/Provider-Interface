@@ -3,6 +3,8 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {
+  ruleNotes,
+  addedEntry,
   correctionEntry,
   fromDenverInput,
   historyLines,
@@ -191,4 +193,23 @@ test("history in plain words, for every entry shape", () => {
     historyLines(null, () => ""),
     [],
   );
+});
+
+test("an added punch never blocks: rule findings become notes, blocks first", () => {
+  const notes = ruleNotes([
+    { level: "warn", message: "Over 40 hours this week." },
+    { level: "block", message: "Ava's CPR card expired." },
+    { level: "warn", message: "Over 40 hours this week." },
+  ]);
+  assert.deepEqual(notes, ["Ava's CPR card expired.", "Over 40 hours this week."]);
+  const e = addedEntry({
+    by: "u",
+    byName: "Dane",
+    at: "2026-12-10T10:00:00Z",
+    to: { in: "2026-12-10T08:00:00Z", out: "2026-12-10T09:00:00Z" },
+    reason: "Worked it",
+    ruleNotes: notes,
+  });
+  assert.deepEqual(e.rule_notes, notes);
+  assert.equal(ruleNotes([]).length, 0);
 });
