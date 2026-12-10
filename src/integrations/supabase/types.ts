@@ -14,603 +14,6 @@ export type Database = {
   }
   public: {
     Tables: {
-      _backup_20260928_certifications: {
-        Row: {
-          certification_type_code: string | null
-          course_id: string | null
-          course_title: string | null
-          created_at: string | null
-          expires_at: string | null
-          id: string | null
-          issued_at: string | null
-          organization_id: string | null
-          origin: string | null
-          recipient_name: string | null
-          requirement_id: string | null
-          user_id: string | null
-          verification_code: string | null
-        }
-        ComputedFields: never
-        Insert: {
-          certification_type_code?: string | null
-          course_id?: string | null
-          course_title?: string | null
-          created_at?: string | null
-          expires_at?: string | null
-          id?: string | null
-          issued_at?: string | null
-          organization_id?: string | null
-          origin?: string | null
-          recipient_name?: string | null
-          requirement_id?: string | null
-          user_id?: string | null
-          verification_code?: string | null
-        }
-        Update: {
-          certification_type_code?: string | null
-          course_id?: string | null
-          course_title?: string | null
-          created_at?: string | null
-          expires_at?: string | null
-          id?: string | null
-          issued_at?: string | null
-          organization_id?: string | null
-          origin?: string | null
-          recipient_name?: string | null
-          requirement_id?: string | null
-          user_id?: string | null
-          verification_code?: string | null
-        }
-        Relationships: []
-      }
-      _backup_20260928_course_assignments: {
-        Row: {
-          assigned_by: string | null
-          completed_at: string | null
-          course_id: string | null
-          created_at: string | null
-          due_date: string | null
-          id: string | null
-          organization_id: string | null
-          progress: number | null
-          status: string | null
-          user_id: string | null
-        }
-        ComputedFields: never
-        Insert: {
-          assigned_by?: string | null
-          completed_at?: string | null
-          course_id?: string | null
-          created_at?: string | null
-          due_date?: string | null
-          id?: string | null
-          organization_id?: string | null
-          progress?: number | null
-          status?: string | null
-          user_id?: string | null
-        }
-        Update: {
-          assigned_by?: string | null
-          completed_at?: string | null
-          course_id?: string | null
-          created_at?: string | null
-          due_date?: string | null
-          id?: string | null
-          organization_id?: string | null
-          progress?: number | null
-          status?: string | null
-          user_id?: string | null
-        }
-        Relationships: []
-      }
-      _backup_20260928_course_modules: {
-        Row: {
-          body: string | null
-          course_id: string | null
-          created_at: string | null
-          id: string | null
-          order_index: number | null
-          pdf_url: string | null
-          quiz: Json | null
-          title: string | null
-          video_url: string | null
-        }
-        ComputedFields: never
-        Insert: {
-          body?: string | null
-          course_id?: string | null
-          created_at?: string | null
-          id?: string | null
-          order_index?: number | null
-          pdf_url?: string | null
-          quiz?: Json | null
-          title?: string | null
-          video_url?: string | null
-        }
-        Update: {
-          body?: string | null
-          course_id?: string | null
-          created_at?: string | null
-          id?: string | null
-          order_index?: number | null
-          pdf_url?: string | null
-          quiz?: Json | null
-          title?: string | null
-          video_url?: string | null
-        }
-        Relationships: []
-      }
-      _backup_20260928_courses: {
-        Row: {
-          category: string | null
-          certificate_validity_months: number | null
-          cover_url: string | null
-          created_at: string | null
-          created_by: string | null
-          description: string | null
-          duration_minutes: number | null
-          id: string | null
-          is_global: boolean | null
-          is_published: boolean | null
-          organization_id: string | null
-          title: string | null
-        }
-        ComputedFields: never
-        Insert: {
-          category?: string | null
-          certificate_validity_months?: number | null
-          cover_url?: string | null
-          created_at?: string | null
-          created_by?: string | null
-          description?: string | null
-          duration_minutes?: number | null
-          id?: string | null
-          is_global?: boolean | null
-          is_published?: boolean | null
-          organization_id?: string | null
-          title?: string | null
-        }
-        Update: {
-          category?: string | null
-          certificate_validity_months?: number | null
-          cover_url?: string | null
-          created_at?: string | null
-          created_by?: string | null
-          description?: string | null
-          duration_minutes?: number | null
-          id?: string | null
-          is_global?: boolean | null
-          is_published?: boolean | null
-          organization_id?: string | null
-          title?: string | null
-        }
-        Relationships: []
-      }
-      _backup_20260928_hive_training_auto_renew_settings: {
-        Row: {
-          created_at: string | null
-          enabled: boolean | null
-          last_run_at: string | null
-          lead_days: number | null
-          organization_id: string | null
-          paused_reason: string | null
-          payment_method_brand: string | null
-          payment_method_last4: string | null
-          scope: string | null
-          selected_catalog_ids: string[] | null
-          stripe_customer_id: string | null
-          stripe_payment_method_id: string | null
-          updated_at: string | null
-        }
-        ComputedFields: never
-        Insert: {
-          created_at?: string | null
-          enabled?: boolean | null
-          last_run_at?: string | null
-          lead_days?: number | null
-          organization_id?: string | null
-          paused_reason?: string | null
-          payment_method_brand?: string | null
-          payment_method_last4?: string | null
-          scope?: string | null
-          selected_catalog_ids?: string[] | null
-          stripe_customer_id?: string | null
-          stripe_payment_method_id?: string | null
-          updated_at?: string | null
-        }
-        Update: {
-          created_at?: string | null
-          enabled?: boolean | null
-          last_run_at?: string | null
-          lead_days?: number | null
-          organization_id?: string | null
-          paused_reason?: string | null
-          payment_method_brand?: string | null
-          payment_method_last4?: string | null
-          scope?: string | null
-          selected_catalog_ids?: string[] | null
-          stripe_customer_id?: string | null
-          stripe_payment_method_id?: string | null
-          updated_at?: string | null
-        }
-        Relationships: []
-      }
-      _backup_20260928_lesson_progress: {
-        Row: {
-          assignment_id: string | null
-          completed: boolean | null
-          completed_at: string | null
-          id: string | null
-          lesson_id: string | null
-          user_id: string | null
-        }
-        ComputedFields: never
-        Insert: {
-          assignment_id?: string | null
-          completed?: boolean | null
-          completed_at?: string | null
-          id?: string | null
-          lesson_id?: string | null
-          user_id?: string | null
-        }
-        Update: {
-          assignment_id?: string | null
-          completed?: boolean | null
-          completed_at?: string | null
-          id?: string | null
-          lesson_id?: string | null
-          user_id?: string | null
-        }
-        Relationships: []
-      }
-      _backup_20260928_lesson_quiz_attempts: {
-        Row: {
-          answers: Json | null
-          created_at: string | null
-          id: string | null
-          lesson_id: string | null
-          passed: boolean | null
-          score: number | null
-          total: number | null
-          user_id: string | null
-        }
-        ComputedFields: never
-        Insert: {
-          answers?: Json | null
-          created_at?: string | null
-          id?: string | null
-          lesson_id?: string | null
-          passed?: boolean | null
-          score?: number | null
-          total?: number | null
-          user_id?: string | null
-        }
-        Update: {
-          answers?: Json | null
-          created_at?: string | null
-          id?: string | null
-          lesson_id?: string | null
-          passed?: boolean | null
-          score?: number | null
-          total?: number | null
-          user_id?: string | null
-        }
-        Relationships: []
-      }
-      _backup_20260928_lessons: {
-        Row: {
-          content: string | null
-          created_at: string | null
-          data: Json | null
-          duration_minutes: number | null
-          id: string | null
-          lesson_type: string | null
-          module_id: string | null
-          order_index: number | null
-          pdf_url: string | null
-          required: boolean | null
-          title: string | null
-          video_url: string | null
-        }
-        ComputedFields: never
-        Insert: {
-          content?: string | null
-          created_at?: string | null
-          data?: Json | null
-          duration_minutes?: number | null
-          id?: string | null
-          lesson_type?: string | null
-          module_id?: string | null
-          order_index?: number | null
-          pdf_url?: string | null
-          required?: boolean | null
-          title?: string | null
-          video_url?: string | null
-        }
-        Update: {
-          content?: string | null
-          created_at?: string | null
-          data?: Json | null
-          duration_minutes?: number | null
-          id?: string | null
-          lesson_type?: string | null
-          module_id?: string | null
-          order_index?: number | null
-          pdf_url?: string | null
-          required?: boolean | null
-          title?: string | null
-          video_url?: string | null
-        }
-        Relationships: []
-      }
-      _backup_20260928_program_courses: {
-        Row: {
-          course_id: string | null
-          created_at: string | null
-          id: string | null
-          order_index: number | null
-          program_id: string | null
-          required: boolean | null
-          unlock_after: string | null
-        }
-        ComputedFields: never
-        Insert: {
-          course_id?: string | null
-          created_at?: string | null
-          id?: string | null
-          order_index?: number | null
-          program_id?: string | null
-          required?: boolean | null
-          unlock_after?: string | null
-        }
-        Update: {
-          course_id?: string | null
-          created_at?: string | null
-          id?: string | null
-          order_index?: number | null
-          program_id?: string | null
-          required?: boolean | null
-          unlock_after?: string | null
-        }
-        Relationships: []
-      }
-      _backup_20260928_training_assets_objects: {
-        Row: {
-          archived_at: string | null
-          bucket_id: string | null
-          created_at: string | null
-          id: string | null
-          is_delete_marker: boolean | null
-          is_versioned: boolean | null
-          last_accessed_at: string | null
-          metadata: Json | null
-          name: string | null
-          owner: string | null
-          owner_id: string | null
-          path_tokens: string[] | null
-          updated_at: string | null
-          user_metadata: Json | null
-          version: string | null
-        }
-        ComputedFields: never
-        Insert: {
-          archived_at?: string | null
-          bucket_id?: string | null
-          created_at?: string | null
-          id?: string | null
-          is_delete_marker?: boolean | null
-          is_versioned?: boolean | null
-          last_accessed_at?: string | null
-          metadata?: Json | null
-          name?: string | null
-          owner?: string | null
-          owner_id?: string | null
-          path_tokens?: string[] | null
-          updated_at?: string | null
-          user_metadata?: Json | null
-          version?: string | null
-        }
-        Update: {
-          archived_at?: string | null
-          bucket_id?: string | null
-          created_at?: string | null
-          id?: string | null
-          is_delete_marker?: boolean | null
-          is_versioned?: boolean | null
-          last_accessed_at?: string | null
-          metadata?: Json | null
-          name?: string | null
-          owner?: string | null
-          owner_id?: string | null
-          path_tokens?: string[] | null
-          updated_at?: string | null
-          user_metadata?: Json | null
-          version?: string | null
-        }
-        Relationships: []
-      }
-      _backup_20260928_training_checklist_mappings: {
-        Row: {
-          created_at: string | null
-          id: string | null
-          is_active: boolean | null
-          notes: string | null
-          requirement_key: string | null
-          training_topic_id: string | null
-          updated_at: string | null
-        }
-        ComputedFields: never
-        Insert: {
-          created_at?: string | null
-          id?: string | null
-          is_active?: boolean | null
-          notes?: string | null
-          requirement_key?: string | null
-          training_topic_id?: string | null
-          updated_at?: string | null
-        }
-        Update: {
-          created_at?: string | null
-          id?: string | null
-          is_active?: boolean | null
-          notes?: string | null
-          requirement_key?: string | null
-          training_topic_id?: string | null
-          updated_at?: string | null
-        }
-        Relationships: []
-      }
-      _backup_20260928_training_modules: {
-        Row: {
-          created_at: string | null
-          description: string | null
-          id: string | null
-          mindsmith_url: string | null
-          sequence_order: number | null
-          title: string | null
-        }
-        ComputedFields: never
-        Insert: {
-          created_at?: string | null
-          description?: string | null
-          id?: string | null
-          mindsmith_url?: string | null
-          sequence_order?: number | null
-          title?: string | null
-        }
-        Update: {
-          created_at?: string | null
-          description?: string | null
-          id?: string | null
-          mindsmith_url?: string | null
-          sequence_order?: number | null
-          title?: string | null
-        }
-        Relationships: []
-      }
-      _backup_20260928_training_programs: {
-        Row: {
-          annual_renewal: boolean | null
-          category: string | null
-          cover_url: string | null
-          created_at: string | null
-          created_by: string | null
-          description: string | null
-          estimated_minutes: number | null
-          id: string | null
-          is_global: boolean | null
-          is_published: boolean | null
-          name: string | null
-          organization_id: string | null
-          slug: string | null
-          validity_months: number | null
-        }
-        ComputedFields: never
-        Insert: {
-          annual_renewal?: boolean | null
-          category?: string | null
-          cover_url?: string | null
-          created_at?: string | null
-          created_by?: string | null
-          description?: string | null
-          estimated_minutes?: number | null
-          id?: string | null
-          is_global?: boolean | null
-          is_published?: boolean | null
-          name?: string | null
-          organization_id?: string | null
-          slug?: string | null
-          validity_months?: number | null
-        }
-        Update: {
-          annual_renewal?: boolean | null
-          category?: string | null
-          cover_url?: string | null
-          created_at?: string | null
-          created_by?: string | null
-          description?: string | null
-          estimated_minutes?: number | null
-          id?: string | null
-          is_global?: boolean | null
-          is_published?: boolean | null
-          name?: string | null
-          organization_id?: string | null
-          slug?: string | null
-          validity_months?: number | null
-        }
-        Relationships: []
-      }
-      _backup_20260928_training_topics: {
-        Row: {
-          attestation_statement: string | null
-          category: string | null
-          code: string | null
-          created_at: string | null
-          default_hours: number | null
-          description: string | null
-          dspd_letter: string | null
-          id: string | null
-          mindsmith_url: string | null
-          sort_order: number | null
-          title: string | null
-        }
-        ComputedFields: never
-        Insert: {
-          attestation_statement?: string | null
-          category?: string | null
-          code?: string | null
-          created_at?: string | null
-          default_hours?: number | null
-          description?: string | null
-          dspd_letter?: string | null
-          id?: string | null
-          mindsmith_url?: string | null
-          sort_order?: number | null
-          title?: string | null
-        }
-        Update: {
-          attestation_statement?: string | null
-          category?: string | null
-          code?: string | null
-          created_at?: string | null
-          default_hours?: number | null
-          description?: string | null
-          dspd_letter?: string | null
-          id?: string | null
-          mindsmith_url?: string | null
-          sort_order?: number | null
-          title?: string | null
-        }
-        Relationships: []
-      }
-      _backup_20260928_user_training_progress: {
-        Row: {
-          completed_at: string | null
-          created_at: string | null
-          id: string | null
-          is_completed: boolean | null
-          module_id: string | null
-          user_id: string | null
-        }
-        ComputedFields: never
-        Insert: {
-          completed_at?: string | null
-          created_at?: string | null
-          id?: string | null
-          is_completed?: boolean | null
-          module_id?: string | null
-          user_id?: string | null
-        }
-        Update: {
-          completed_at?: string | null
-          created_at?: string | null
-          id?: string | null
-          is_completed?: boolean | null
-          module_id?: string | null
-          user_id?: string | null
-        }
-        Relationships: []
-      }
       access_assignments: {
         Row: {
           created_at: string
@@ -2130,59 +1533,6 @@ export type Database = {
           },
         ]
       }
-      celebration_acknowledgements_backup_20260928b: {
-        Row: {
-          acknowledged_at: string | null
-          event_id: string | null
-          id: string | null
-          user_id: string | null
-        }
-        ComputedFields: never
-        Insert: {
-          acknowledged_at?: string | null
-          event_id?: string | null
-          id?: string | null
-          user_id?: string | null
-        }
-        Update: {
-          acknowledged_at?: string | null
-          event_id?: string | null
-          id?: string | null
-          user_id?: string | null
-        }
-        Relationships: []
-      }
-      celebration_events_backup_20260928b: {
-        Row: {
-          created_at: string | null
-          event_key: string | null
-          id: string | null
-          organization_id: string | null
-          payload: Json | null
-          scope_user_id: string | null
-          tier: number | null
-        }
-        ComputedFields: never
-        Insert: {
-          created_at?: string | null
-          event_key?: string | null
-          id?: string | null
-          organization_id?: string | null
-          payload?: Json | null
-          scope_user_id?: string | null
-          tier?: number | null
-        }
-        Update: {
-          created_at?: string | null
-          event_key?: string | null
-          id?: string | null
-          organization_id?: string | null
-          payload?: Json | null
-          scope_user_id?: string | null
-          tier?: number | null
-        }
-        Relationships: []
-      }
       client_about_me: {
         Row: {
           approved_at: string
@@ -2681,112 +2031,6 @@ export type Database = {
           },
         ]
       }
-      client_budget_lines: {
-        Row: {
-          archived_at: string | null
-          archived_by: string | null
-          budget_id: string
-          created_at: string
-          day_of_month: number | null
-          id: string
-          label: string
-          non_variable: number
-          notes: string | null
-          section: string
-          sort_order: number
-          updated_at: string
-          variable: number
-        }
-        ComputedFields: never
-        Insert: {
-          archived_at?: string | null
-          archived_by?: string | null
-          budget_id: string
-          created_at?: string
-          day_of_month?: number | null
-          id?: string
-          label?: string
-          non_variable?: number
-          notes?: string | null
-          section: string
-          sort_order?: number
-          updated_at?: string
-          variable?: number
-        }
-        Update: {
-          archived_at?: string | null
-          archived_by?: string | null
-          budget_id?: string
-          created_at?: string
-          day_of_month?: number | null
-          id?: string
-          label?: string
-          non_variable?: number
-          notes?: string | null
-          section?: string
-          sort_order?: number
-          updated_at?: string
-          variable?: number
-        }
-        Relationships: [
-          {
-            foreignKeyName: "client_budget_lines_budget_id_fkey"
-            columns: ["budget_id"]
-            isOneToOne: false
-            referencedRelation: "client_budgets"
-            referencedColumns: ["id"]
-          },
-        ]
-      }
-      client_budgets: {
-        Row: {
-          client_id: string
-          created_at: string
-          created_by: string | null
-          details: string | null
-          id: string
-          organization_id: string
-          period_month: string
-          updated_at: string
-        }
-        ComputedFields: never
-        Insert: {
-          client_id: string
-          created_at?: string
-          created_by?: string | null
-          details?: string | null
-          id?: string
-          organization_id: string
-          period_month: string
-          updated_at?: string
-        }
-        Update: {
-          client_id?: string
-          created_at?: string
-          created_by?: string | null
-          details?: string | null
-          id?: string
-          organization_id?: string
-          period_month?: string
-          updated_at?: string
-        }
-        Relationships: [
-          {
-            foreignKeyName: "client_budgets_client_id_fkey"
-            columns: ["client_id"]
-            isOneToOne: false
-            referencedRelation: "clients"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "client_budgets_organization_id_fkey"
-            columns: ["organization_id"]
-            isOneToOne: false
-            referencedRelation: "organizations"
-            referencedColumns: ["id"]
-          },
-        ]
-      }
       client_contacts: {
         Row: {
           address: string | null
@@ -3043,113 +2287,6 @@ export type Database = {
             columns: ["superseded_by"]
             isOneToOne: false
             referencedRelation: "client_documents"
-            referencedColumns: ["id"]
-          },
-        ]
-      }
-      client_emergency_contacts: {
-        Row: {
-          archived_at: string | null
-          archived_by: string | null
-          client_id: string
-          created_at: string
-          id: string
-          name: string
-          organization_id: string
-          phone: string | null
-          relationship: string | null
-        }
-        ComputedFields: never
-        Insert: {
-          archived_at?: string | null
-          archived_by?: string | null
-          client_id: string
-          created_at?: string
-          id?: string
-          name: string
-          organization_id: string
-          phone?: string | null
-          relationship?: string | null
-        }
-        Update: {
-          archived_at?: string | null
-          archived_by?: string | null
-          client_id?: string
-          created_at?: string
-          id?: string
-          name?: string
-          organization_id?: string
-          phone?: string | null
-          relationship?: string | null
-        }
-        Relationships: [
-          {
-            foreignKeyName: "client_emergency_contacts_archived_by_fkey"
-            columns: ["archived_by"]
-            isOneToOne: false
-            referencedRelation: "profiles"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "client_emergency_contacts_client_id_fkey"
-            columns: ["client_id"]
-            isOneToOne: false
-            referencedRelation: "clients"
-            referencedColumns: ["id"]
-          },
-        ]
-      }
-      client_external_services: {
-        Row: {
-          client_id: string
-          created_at: string
-          id: string
-          import_subject_id: string | null
-          note: string | null
-          organization_id: string
-          provider_name: string | null
-          service_code: string | null
-          source: string
-          updated_at: string
-        }
-        ComputedFields: never
-        Insert: {
-          client_id: string
-          created_at?: string
-          id?: string
-          import_subject_id?: string | null
-          note?: string | null
-          organization_id: string
-          provider_name?: string | null
-          service_code?: string | null
-          source?: string
-          updated_at?: string
-        }
-        Update: {
-          client_id?: string
-          created_at?: string
-          id?: string
-          import_subject_id?: string | null
-          note?: string | null
-          organization_id?: string
-          provider_name?: string | null
-          service_code?: string | null
-          source?: string
-          updated_at?: string
-        }
-        Relationships: [
-          {
-            foreignKeyName: "client_external_services_client_id_fkey"
-            columns: ["client_id"]
-            isOneToOne: false
-            referencedRelation: "clients"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "client_external_services_organization_id_fkey"
-            columns: ["organization_id"]
-            isOneToOne: false
-            referencedRelation: "organizations"
             referencedColumns: ["id"]
           },
         ]
@@ -3618,246 +2755,6 @@ export type Database = {
           },
         ]
       }
-      client_meal_actuals: {
-        Row: {
-          actual_date: string
-          confirmed_at: string
-          confirmed_by: string | null
-          created_at: string
-          id: string
-          meal_plan_id: string
-          meal_slot: string
-          note: string | null
-          outcome: string
-          updated_at: string
-        }
-        ComputedFields: never
-        Insert: {
-          actual_date: string
-          confirmed_at?: string
-          confirmed_by?: string | null
-          created_at?: string
-          id?: string
-          meal_plan_id: string
-          meal_slot: string
-          note?: string | null
-          outcome: string
-          updated_at?: string
-        }
-        Update: {
-          actual_date?: string
-          confirmed_at?: string
-          confirmed_by?: string | null
-          created_at?: string
-          id?: string
-          meal_plan_id?: string
-          meal_slot?: string
-          note?: string | null
-          outcome?: string
-          updated_at?: string
-        }
-        Relationships: [
-          {
-            foreignKeyName: "client_meal_actuals_meal_plan_id_fkey"
-            columns: ["meal_plan_id"]
-            isOneToOne: false
-            referencedRelation: "client_meal_plans"
-            referencedColumns: ["id"]
-          },
-        ]
-      }
-      client_meal_plans: {
-        Row: {
-          client_id: string
-          created_at: string
-          created_by: string | null
-          food_likes: string | null
-          foods_to_avoid: string | null
-          id: string
-          notes: string | null
-          organization_id: string
-          updated_at: string
-          week_start_date: string
-        }
-        ComputedFields: never
-        Insert: {
-          client_id: string
-          created_at?: string
-          created_by?: string | null
-          food_likes?: string | null
-          foods_to_avoid?: string | null
-          id?: string
-          notes?: string | null
-          organization_id: string
-          updated_at?: string
-          week_start_date: string
-        }
-        Update: {
-          client_id?: string
-          created_at?: string
-          created_by?: string | null
-          food_likes?: string | null
-          foods_to_avoid?: string | null
-          id?: string
-          notes?: string | null
-          organization_id?: string
-          updated_at?: string
-          week_start_date?: string
-        }
-        Relationships: [
-          {
-            foreignKeyName: "client_meal_plans_client_id_fkey"
-            columns: ["client_id"]
-            isOneToOne: false
-            referencedRelation: "clients"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "client_meal_plans_organization_id_fkey"
-            columns: ["organization_id"]
-            isOneToOne: false
-            referencedRelation: "organizations"
-            referencedColumns: ["id"]
-          },
-        ]
-      }
-      client_meal_support: {
-        Row: {
-          activated_at: string | null
-          activated_by: string | null
-          client_id: string
-          created_at: string
-          goal_note: string | null
-          id: string
-          organization_id: string
-          reason: string | null
-          status: string
-          updated_at: string
-        }
-        ComputedFields: never
-        Insert: {
-          activated_at?: string | null
-          activated_by?: string | null
-          client_id: string
-          created_at?: string
-          goal_note?: string | null
-          id?: string
-          organization_id: string
-          reason?: string | null
-          status?: string
-          updated_at?: string
-        }
-        Update: {
-          activated_at?: string | null
-          activated_by?: string | null
-          client_id?: string
-          created_at?: string
-          goal_note?: string | null
-          id?: string
-          organization_id?: string
-          reason?: string | null
-          status?: string
-          updated_at?: string
-        }
-        Relationships: [
-          {
-            foreignKeyName: "client_meal_support_client_id_fkey"
-            columns: ["client_id"]
-            isOneToOne: true
-            referencedRelation: "clients"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "client_meal_support_organization_id_fkey"
-            columns: ["organization_id"]
-            isOneToOne: false
-            referencedRelation: "organizations"
-            referencedColumns: ["id"]
-          },
-        ]
-      }
-      client_meals: {
-        Row: {
-          calories: number | null
-          carbs_g: number | null
-          created_at: string
-          day_of_week: number
-          description: string | null
-          estimated_cost: number | null
-          extra_value: number | null
-          fat_g: number | null
-          id: string
-          label: string
-          meal_plan_id: string
-          meal_slot: string
-          notes: string | null
-          nutrition_estimated: NonNullable<Json>
-          nutrition_value: number | null
-          protein_g: number | null
-          recipe_id: string | null
-          sort_order: number
-          updated_at: string
-        }
-        ComputedFields: never
-        Insert: {
-          calories?: number | null
-          carbs_g?: number | null
-          created_at?: string
-          day_of_week: number
-          description?: string | null
-          estimated_cost?: number | null
-          extra_value?: number | null
-          fat_g?: number | null
-          id?: string
-          label?: string
-          meal_plan_id: string
-          meal_slot: string
-          notes?: string | null
-          nutrition_estimated?: NonNullable<Json>
-          nutrition_value?: number | null
-          protein_g?: number | null
-          recipe_id?: string | null
-          sort_order?: number
-          updated_at?: string
-        }
-        Update: {
-          calories?: number | null
-          carbs_g?: number | null
-          created_at?: string
-          day_of_week?: number
-          description?: string | null
-          estimated_cost?: number | null
-          extra_value?: number | null
-          fat_g?: number | null
-          id?: string
-          label?: string
-          meal_plan_id?: string
-          meal_slot?: string
-          notes?: string | null
-          nutrition_estimated?: NonNullable<Json>
-          nutrition_value?: number | null
-          protein_g?: number | null
-          recipe_id?: string | null
-          sort_order?: number
-          updated_at?: string
-        }
-        Relationships: [
-          {
-            foreignKeyName: "client_meals_meal_plan_id_fkey"
-            columns: ["meal_plan_id"]
-            isOneToOne: false
-            referencedRelation: "client_meal_plans"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "client_meals_recipe_id_fkey"
-            columns: ["recipe_id"]
-            isOneToOne: false
-            referencedRelation: "client_recipes"
-            referencedColumns: ["id"]
-          },
-        ]
-      }
       client_medication_changes: {
         Row: {
           action: string
@@ -3920,7 +2817,6 @@ export type Database = {
       client_medications: {
         Row: {
           adverse_effects: string | null
-          am_pm: string | null
           bsp_document_id: string | null
           choking_risk: boolean
           choking_risk_details: string | null
@@ -3957,7 +2853,6 @@ export type Database = {
           paused_at: string | null
           pharmacy: string | null
           pill_count_current: number | null
-          pill_count_updated_at: string | null
           prescriber: string | null
           prn_call_if: string | null
           prn_followup_minutes: number | null
@@ -3968,28 +2863,18 @@ export type Database = {
           psychotropic_type: string | null
           purpose: string | null
           reference_key: string | null
-          refill_date: string | null
-          refill_requested_at: string | null
-          refill_requested_by: string | null
-          refill_status: string
-          refill_threshold: number
           route: string | null
           rx_number: string | null
-          scheduled_time: string | null
           scheduled_times: string[]
           side_effects: string | null
           start_date: string | null
           stop_reason: string | null
           strength: string | null
-          support_explanation: string | null
-          support_level: string | null
-          support_level_needs_review: boolean
           used_for_behavior: boolean
         }
         ComputedFields: never
         Insert: {
           adverse_effects?: string | null
-          am_pm?: string | null
           bsp_document_id?: string | null
           choking_risk?: boolean
           choking_risk_details?: string | null
@@ -4026,7 +2911,6 @@ export type Database = {
           paused_at?: string | null
           pharmacy?: string | null
           pill_count_current?: number | null
-          pill_count_updated_at?: string | null
           prescriber?: string | null
           prn_call_if?: string | null
           prn_followup_minutes?: number | null
@@ -4037,27 +2921,17 @@ export type Database = {
           psychotropic_type?: string | null
           purpose?: string | null
           reference_key?: string | null
-          refill_date?: string | null
-          refill_requested_at?: string | null
-          refill_requested_by?: string | null
-          refill_status?: string
-          refill_threshold?: number
           route?: string | null
           rx_number?: string | null
-          scheduled_time?: string | null
           scheduled_times?: string[]
           side_effects?: string | null
           start_date?: string | null
           stop_reason?: string | null
           strength?: string | null
-          support_explanation?: string | null
-          support_level?: string | null
-          support_level_needs_review?: boolean
           used_for_behavior?: boolean
         }
         Update: {
           adverse_effects?: string | null
-          am_pm?: string | null
           bsp_document_id?: string | null
           choking_risk?: boolean
           choking_risk_details?: string | null
@@ -4094,7 +2968,6 @@ export type Database = {
           paused_at?: string | null
           pharmacy?: string | null
           pill_count_current?: number | null
-          pill_count_updated_at?: string | null
           prescriber?: string | null
           prn_call_if?: string | null
           prn_followup_minutes?: number | null
@@ -4105,22 +2978,13 @@ export type Database = {
           psychotropic_type?: string | null
           purpose?: string | null
           reference_key?: string | null
-          refill_date?: string | null
-          refill_requested_at?: string | null
-          refill_requested_by?: string | null
-          refill_status?: string
-          refill_threshold?: number
           route?: string | null
           rx_number?: string | null
-          scheduled_time?: string | null
           scheduled_times?: string[]
           side_effects?: string | null
           start_date?: string | null
           stop_reason?: string | null
           strength?: string | null
-          support_explanation?: string | null
-          support_level?: string | null
-          support_level_needs_review?: boolean
           used_for_behavior?: boolean
         }
         Relationships: [
@@ -4198,125 +3062,6 @@ export type Database = {
           },
           {
             foreignKeyName: "client_must_knows_organization_id_fkey"
-            columns: ["organization_id"]
-            isOneToOne: false
-            referencedRelation: "organizations"
-            referencedColumns: ["id"]
-          },
-        ]
-      }
-      client_notes: {
-        Row: {
-          archived_at: string | null
-          archived_by: string | null
-          body: string
-          client_id: string
-          created_at: string
-          created_by: string | null
-          id: string
-          organization_id: string
-        }
-        ComputedFields: never
-        Insert: {
-          archived_at?: string | null
-          archived_by?: string | null
-          body: string
-          client_id: string
-          created_at?: string
-          created_by?: string | null
-          id?: string
-          organization_id: string
-        }
-        Update: {
-          archived_at?: string | null
-          archived_by?: string | null
-          body?: string
-          client_id?: string
-          created_at?: string
-          created_by?: string | null
-          id?: string
-          organization_id?: string
-        }
-        Relationships: [
-          {
-            foreignKeyName: "client_notes_client_id_fkey"
-            columns: ["client_id"]
-            isOneToOne: false
-            referencedRelation: "clients"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "client_notes_organization_id_fkey"
-            columns: ["organization_id"]
-            isOneToOne: false
-            referencedRelation: "organizations"
-            referencedColumns: ["id"]
-          },
-        ]
-      }
-      client_nutrition_config: {
-        Row: {
-          calorie_target: number | null
-          carbs_target_g: number | null
-          client_id: string
-          created_at: string
-          extra_label: string | null
-          extra_target: number | null
-          extra_unit: string | null
-          fat_target_g: number | null
-          id: string
-          nutrition_label: string
-          nutrition_unit: string
-          organization_id: string
-          protein_target_g: number | null
-          updated_at: string
-          use_extra_field: boolean
-        }
-        ComputedFields: never
-        Insert: {
-          calorie_target?: number | null
-          carbs_target_g?: number | null
-          client_id: string
-          created_at?: string
-          extra_label?: string | null
-          extra_target?: number | null
-          extra_unit?: string | null
-          fat_target_g?: number | null
-          id?: string
-          nutrition_label?: string
-          nutrition_unit?: string
-          organization_id: string
-          protein_target_g?: number | null
-          updated_at?: string
-          use_extra_field?: boolean
-        }
-        Update: {
-          calorie_target?: number | null
-          carbs_target_g?: number | null
-          client_id?: string
-          created_at?: string
-          extra_label?: string | null
-          extra_target?: number | null
-          extra_unit?: string | null
-          fat_target_g?: number | null
-          id?: string
-          nutrition_label?: string
-          nutrition_unit?: string
-          organization_id?: string
-          protein_target_g?: number | null
-          updated_at?: string
-          use_extra_field?: boolean
-        }
-        Relationships: [
-          {
-            foreignKeyName: "client_nutrition_config_client_id_fkey"
-            columns: ["client_id"]
-            isOneToOne: true
-            referencedRelation: "clients"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "client_nutrition_config_organization_id_fkey"
             columns: ["organization_id"]
             isOneToOne: false
             referencedRelation: "organizations"
@@ -4523,139 +3268,6 @@ export type Database = {
           },
         ]
       }
-      client_recipe_ingredients: {
-        Row: {
-          created_at: string
-          estimated_cost: number | null
-          id: string
-          item: string
-          quantity: string | null
-          recipe_id: string
-          sort_order: number
-        }
-        ComputedFields: never
-        Insert: {
-          created_at?: string
-          estimated_cost?: number | null
-          id?: string
-          item: string
-          quantity?: string | null
-          recipe_id: string
-          sort_order?: number
-        }
-        Update: {
-          created_at?: string
-          estimated_cost?: number | null
-          id?: string
-          item?: string
-          quantity?: string | null
-          recipe_id?: string
-          sort_order?: number
-        }
-        Relationships: [
-          {
-            foreignKeyName: "client_recipe_ingredients_recipe_id_fkey"
-            columns: ["recipe_id"]
-            isOneToOne: false
-            referencedRelation: "client_recipes"
-            referencedColumns: ["id"]
-          },
-        ]
-      }
-      client_recipes: {
-        Row: {
-          client_id: string | null
-          created_at: string
-          created_by: string | null
-          id: string
-          name: string
-          notes: string | null
-          organization_id: string
-          source_text: string | null
-          updated_at: string
-        }
-        ComputedFields: never
-        Insert: {
-          client_id?: string | null
-          created_at?: string
-          created_by?: string | null
-          id?: string
-          name: string
-          notes?: string | null
-          organization_id: string
-          source_text?: string | null
-          updated_at?: string
-        }
-        Update: {
-          client_id?: string | null
-          created_at?: string
-          created_by?: string | null
-          id?: string
-          name?: string
-          notes?: string | null
-          organization_id?: string
-          source_text?: string | null
-          updated_at?: string
-        }
-        Relationships: [
-          {
-            foreignKeyName: "client_recipes_client_id_fkey"
-            columns: ["client_id"]
-            isOneToOne: false
-            referencedRelation: "clients"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "client_recipes_organization_id_fkey"
-            columns: ["organization_id"]
-            isOneToOne: false
-            referencedRelation: "organizations"
-            referencedColumns: ["id"]
-          },
-        ]
-      }
-      client_shopping_items: {
-        Row: {
-          checked: boolean
-          created_at: string
-          id: string
-          item: string
-          meal_plan_id: string
-          quantity: string | null
-          sort_order: number
-          updated_at: string
-        }
-        ComputedFields: never
-        Insert: {
-          checked?: boolean
-          created_at?: string
-          id?: string
-          item?: string
-          meal_plan_id: string
-          quantity?: string | null
-          sort_order?: number
-          updated_at?: string
-        }
-        Update: {
-          checked?: boolean
-          created_at?: string
-          id?: string
-          item?: string
-          meal_plan_id?: string
-          quantity?: string | null
-          sort_order?: number
-          updated_at?: string
-        }
-        Relationships: [
-          {
-            foreignKeyName: "client_shopping_items_meal_plan_id_fkey"
-            columns: ["meal_plan_id"]
-            isOneToOne: false
-            referencedRelation: "client_meal_plans"
-            referencedColumns: ["id"]
-          },
-        ]
-      }
       client_specific_trainings: {
         Row: {
           approved_at: string | null
@@ -4665,7 +3277,6 @@ export type Database = {
           content: NonNullable<Json>
           created_at: string
           draft_content: Json | null
-          goals: NonNullable<Json>
           id: string
           organization_id: string
           review_questions: NonNullable<Json>
@@ -4684,7 +3295,6 @@ export type Database = {
           content?: NonNullable<Json>
           created_at?: string
           draft_content?: Json | null
-          goals?: NonNullable<Json>
           id?: string
           organization_id: string
           review_questions?: NonNullable<Json>
@@ -4702,7 +3312,6 @@ export type Database = {
           content?: NonNullable<Json>
           created_at?: string
           draft_content?: Json | null
-          goals?: NonNullable<Json>
           id?: string
           organization_id?: string
           review_questions?: NonNullable<Json>
@@ -5142,25 +3751,18 @@ export type Database = {
           advance_directive_notes: string | null
           advanced_directives: boolean | null
           allergies: string[]
-          authorized_dspd_codes: string[]
           bsp_status: string | null
           chronic_conditions: string[] | null
           client_photo_taken_on: string | null
           client_photo_url: string | null
           client_pid: string | null
-          clinical_alert: string | null
           court_orders: string[] | null
           created_at: string
           date_of_birth: string | null
-          day_program_provider: string | null
           delete_reason: string | null
           deleted_at: string | null
           deleted_by: string | null
-          dentist_address: string | null
-          dentist_name: string | null
-          dentist_phone: string | null
           diagnoses: string[] | null
-          dietary_needs: string | null
           diets: string[]
           disability_category: string | null
           discharge_date: string | null
@@ -5168,16 +3770,6 @@ export type Database = {
           dnr_location: string | null
           dnr_status: string | null
           dysphagia: boolean
-          emergency_contact_2_address: string | null
-          emergency_contact_2_instructions: string | null
-          emergency_contact_2_name: string | null
-          emergency_contact_2_phone: string | null
-          emergency_contact_2_relationship: string | null
-          emergency_contact_address: string | null
-          emergency_contact_instructions: string | null
-          emergency_contact_name: string | null
-          emergency_contact_phone: string | null
-          emergency_contact_relationship: string | null
           emergency_medical_treatment_authorization: boolean | null
           emergency_plan: string | null
           ethnic_origin: string | null
@@ -5190,11 +3782,6 @@ export type Database = {
           geofence_radius_feet: number
           grievance_acknowledged: boolean | null
           grievance_signed_date: string | null
-          guardian_address: string | null
-          guardian_email: string | null
-          guardian_name: string | null
-          guardian_phone: string | null
-          guardian_relationship: string | null
           hair_color: string | null
           has_abi: boolean
           height_inches: number | null
@@ -5213,66 +3800,31 @@ export type Database = {
           intake_date: string | null
           intake_status: string
           is_own_guardian: boolean
-          job_code: string[]
           last_name: string
           level_of_need: string | null
           mailing_address: string | null
           meal_actuals_assignee: string | null
-          med_prescriber_name: string | null
-          med_prescriber_phone: string | null
           medicaid_case_number: string | null
           medicaid_id: string | null
-          medical_insurance: string | null
-          medicare_number: string | null
           mobility: string[]
           needs_shopping_help: boolean
-          neurologist_name: string | null
-          neurologist_phone: string | null
           organization_id: string
           palliative_care_status: string | null
           payment_sources: string[] | null
-          pcp_name: string | null
-          pcp_phone: string | null
-          pcsp_expiration_date: string | null
-          pcsp_goals: string[]
-          pcsp_signed_date: string | null
           personal_belongings_inventory: string[] | null
-          pertinent_health_notes: string | null
           phone_number: string | null
           physical_address: string | null
-          physician_address: string | null
           place_of_birth: string | null
           places_frequented: string | null
-          plan_year: string | null
           polst_status: string | null
-          preferred_activities: string[] | null
-          preferred_living: string | null
-          prescriber_name: string | null
-          prescriber_phone: string | null
-          primary_care_name: string | null
-          primary_care_phone: string | null
-          private_insurance: string | null
-          profile_photo_url: string | null
-          psychiatrist_address: string | null
-          psychiatrist_name: string | null
-          psychiatrist_phone: string | null
           religion: string | null
-          residential_provider: string | null
           rights_restrictions: string[] | null
           roommates: string[] | null
-          self_admin_med_support: boolean
-          self_admin_med_support_locked: boolean
           special_directions: string | null
-          specialist_name: string | null
-          specialist_phone: string | null
           ssn_last4: string | null
           staff_ratio: string | null
           state_id_expires_on: string | null
           state_id_number: string | null
-          support_coordinator_company: string | null
-          support_coordinator_email: string | null
-          support_coordinator_name: string | null
-          support_coordinator_phone: string | null
           swallowing_alerts: string[]
           team_id: string | null
           weight_pounds: number | null
@@ -5285,25 +3837,18 @@ export type Database = {
           advance_directive_notes?: string | null
           advanced_directives?: boolean | null
           allergies?: string[]
-          authorized_dspd_codes?: string[]
           bsp_status?: string | null
           chronic_conditions?: string[] | null
           client_photo_taken_on?: string | null
           client_photo_url?: string | null
           client_pid?: string | null
-          clinical_alert?: string | null
           court_orders?: string[] | null
           created_at?: string
           date_of_birth?: string | null
-          day_program_provider?: string | null
           delete_reason?: string | null
           deleted_at?: string | null
           deleted_by?: string | null
-          dentist_address?: string | null
-          dentist_name?: string | null
-          dentist_phone?: string | null
           diagnoses?: string[] | null
-          dietary_needs?: string | null
           diets?: string[]
           disability_category?: string | null
           discharge_date?: string | null
@@ -5311,16 +3856,6 @@ export type Database = {
           dnr_location?: string | null
           dnr_status?: string | null
           dysphagia?: boolean
-          emergency_contact_2_address?: string | null
-          emergency_contact_2_instructions?: string | null
-          emergency_contact_2_name?: string | null
-          emergency_contact_2_phone?: string | null
-          emergency_contact_2_relationship?: string | null
-          emergency_contact_address?: string | null
-          emergency_contact_instructions?: string | null
-          emergency_contact_name?: string | null
-          emergency_contact_phone?: string | null
-          emergency_contact_relationship?: string | null
           emergency_medical_treatment_authorization?: boolean | null
           emergency_plan?: string | null
           ethnic_origin?: string | null
@@ -5333,11 +3868,6 @@ export type Database = {
           geofence_radius_feet?: number
           grievance_acknowledged?: boolean | null
           grievance_signed_date?: string | null
-          guardian_address?: string | null
-          guardian_email?: string | null
-          guardian_name?: string | null
-          guardian_phone?: string | null
-          guardian_relationship?: string | null
           hair_color?: string | null
           has_abi?: boolean
           height_inches?: number | null
@@ -5356,66 +3886,31 @@ export type Database = {
           intake_date?: string | null
           intake_status?: string
           is_own_guardian?: boolean
-          job_code?: string[]
           last_name: string
           level_of_need?: string | null
           mailing_address?: string | null
           meal_actuals_assignee?: string | null
-          med_prescriber_name?: string | null
-          med_prescriber_phone?: string | null
           medicaid_case_number?: string | null
           medicaid_id?: string | null
-          medical_insurance?: string | null
-          medicare_number?: string | null
           mobility?: string[]
           needs_shopping_help?: boolean
-          neurologist_name?: string | null
-          neurologist_phone?: string | null
           organization_id: string
           palliative_care_status?: string | null
           payment_sources?: string[] | null
-          pcp_name?: string | null
-          pcp_phone?: string | null
-          pcsp_expiration_date?: string | null
-          pcsp_goals?: string[]
-          pcsp_signed_date?: string | null
           personal_belongings_inventory?: string[] | null
-          pertinent_health_notes?: string | null
           phone_number?: string | null
           physical_address?: string | null
-          physician_address?: string | null
           place_of_birth?: string | null
           places_frequented?: string | null
-          plan_year?: string | null
           polst_status?: string | null
-          preferred_activities?: string[] | null
-          preferred_living?: string | null
-          prescriber_name?: string | null
-          prescriber_phone?: string | null
-          primary_care_name?: string | null
-          primary_care_phone?: string | null
-          private_insurance?: string | null
-          profile_photo_url?: string | null
-          psychiatrist_address?: string | null
-          psychiatrist_name?: string | null
-          psychiatrist_phone?: string | null
           religion?: string | null
-          residential_provider?: string | null
           rights_restrictions?: string[] | null
           roommates?: string[] | null
-          self_admin_med_support?: boolean
-          self_admin_med_support_locked?: boolean
           special_directions?: string | null
-          specialist_name?: string | null
-          specialist_phone?: string | null
           ssn_last4?: string | null
           staff_ratio?: string | null
           state_id_expires_on?: string | null
           state_id_number?: string | null
-          support_coordinator_company?: string | null
-          support_coordinator_email?: string | null
-          support_coordinator_name?: string | null
-          support_coordinator_phone?: string | null
           swallowing_alerts?: string[]
           team_id?: string | null
           weight_pounds?: number | null
@@ -5427,25 +3922,18 @@ export type Database = {
           advance_directive_notes?: string | null
           advanced_directives?: boolean | null
           allergies?: string[]
-          authorized_dspd_codes?: string[]
           bsp_status?: string | null
           chronic_conditions?: string[] | null
           client_photo_taken_on?: string | null
           client_photo_url?: string | null
           client_pid?: string | null
-          clinical_alert?: string | null
           court_orders?: string[] | null
           created_at?: string
           date_of_birth?: string | null
-          day_program_provider?: string | null
           delete_reason?: string | null
           deleted_at?: string | null
           deleted_by?: string | null
-          dentist_address?: string | null
-          dentist_name?: string | null
-          dentist_phone?: string | null
           diagnoses?: string[] | null
-          dietary_needs?: string | null
           diets?: string[]
           disability_category?: string | null
           discharge_date?: string | null
@@ -5453,16 +3941,6 @@ export type Database = {
           dnr_location?: string | null
           dnr_status?: string | null
           dysphagia?: boolean
-          emergency_contact_2_address?: string | null
-          emergency_contact_2_instructions?: string | null
-          emergency_contact_2_name?: string | null
-          emergency_contact_2_phone?: string | null
-          emergency_contact_2_relationship?: string | null
-          emergency_contact_address?: string | null
-          emergency_contact_instructions?: string | null
-          emergency_contact_name?: string | null
-          emergency_contact_phone?: string | null
-          emergency_contact_relationship?: string | null
           emergency_medical_treatment_authorization?: boolean | null
           emergency_plan?: string | null
           ethnic_origin?: string | null
@@ -5475,11 +3953,6 @@ export type Database = {
           geofence_radius_feet?: number
           grievance_acknowledged?: boolean | null
           grievance_signed_date?: string | null
-          guardian_address?: string | null
-          guardian_email?: string | null
-          guardian_name?: string | null
-          guardian_phone?: string | null
-          guardian_relationship?: string | null
           hair_color?: string | null
           has_abi?: boolean
           height_inches?: number | null
@@ -5498,66 +3971,31 @@ export type Database = {
           intake_date?: string | null
           intake_status?: string
           is_own_guardian?: boolean
-          job_code?: string[]
           last_name?: string
           level_of_need?: string | null
           mailing_address?: string | null
           meal_actuals_assignee?: string | null
-          med_prescriber_name?: string | null
-          med_prescriber_phone?: string | null
           medicaid_case_number?: string | null
           medicaid_id?: string | null
-          medical_insurance?: string | null
-          medicare_number?: string | null
           mobility?: string[]
           needs_shopping_help?: boolean
-          neurologist_name?: string | null
-          neurologist_phone?: string | null
           organization_id?: string
           palliative_care_status?: string | null
           payment_sources?: string[] | null
-          pcp_name?: string | null
-          pcp_phone?: string | null
-          pcsp_expiration_date?: string | null
-          pcsp_goals?: string[]
-          pcsp_signed_date?: string | null
           personal_belongings_inventory?: string[] | null
-          pertinent_health_notes?: string | null
           phone_number?: string | null
           physical_address?: string | null
-          physician_address?: string | null
           place_of_birth?: string | null
           places_frequented?: string | null
-          plan_year?: string | null
           polst_status?: string | null
-          preferred_activities?: string[] | null
-          preferred_living?: string | null
-          prescriber_name?: string | null
-          prescriber_phone?: string | null
-          primary_care_name?: string | null
-          primary_care_phone?: string | null
-          private_insurance?: string | null
-          profile_photo_url?: string | null
-          psychiatrist_address?: string | null
-          psychiatrist_name?: string | null
-          psychiatrist_phone?: string | null
           religion?: string | null
-          residential_provider?: string | null
           rights_restrictions?: string[] | null
           roommates?: string[] | null
-          self_admin_med_support?: boolean
-          self_admin_med_support_locked?: boolean
           special_directions?: string | null
-          specialist_name?: string | null
-          specialist_phone?: string | null
           ssn_last4?: string | null
           staff_ratio?: string | null
           state_id_expires_on?: string | null
           state_id_number?: string | null
-          support_coordinator_company?: string | null
-          support_coordinator_email?: string | null
-          support_coordinator_name?: string | null
-          support_coordinator_phone?: string | null
           swallowing_alerts?: string[]
           team_id?: string | null
           weight_pounds?: number | null
@@ -9737,43 +8175,6 @@ export type Database = {
         }
         Relationships: []
       }
-      hive_training_course_modules_backup_20260928b: {
-        Row: {
-          body_md: string | null
-          course_id: string | null
-          created_at: string | null
-          id: string | null
-          quiz_json: Json | null
-          sort: number | null
-          title: string | null
-          updated_at: string | null
-          video_url: string | null
-        }
-        ComputedFields: never
-        Insert: {
-          body_md?: string | null
-          course_id?: string | null
-          created_at?: string | null
-          id?: string | null
-          quiz_json?: Json | null
-          sort?: number | null
-          title?: string | null
-          updated_at?: string | null
-          video_url?: string | null
-        }
-        Update: {
-          body_md?: string | null
-          course_id?: string | null
-          created_at?: string | null
-          id?: string | null
-          quiz_json?: Json | null
-          sort?: number | null
-          title?: string | null
-          updated_at?: string | null
-          video_url?: string | null
-        }
-        Relationships: []
-      }
       hive_training_courses: {
         Row: {
           baseline_key: string | null
@@ -10247,10 +8648,8 @@ export type Database = {
           consent_at: string | null
           consent_by: string | null
           consent_client_name: string | null
-          consent_signed_date: string | null
           consent_signer_name: string | null
           consent_signer_role: string | null
-          consent_text: string | null
           created_at: string
           created_by: string | null
           data_review_text: string | null
@@ -10289,10 +8688,8 @@ export type Database = {
           consent_at?: string | null
           consent_by?: string | null
           consent_client_name?: string | null
-          consent_signed_date?: string | null
           consent_signer_name?: string | null
           consent_signer_role?: string | null
-          consent_text?: string | null
           created_at?: string
           created_by?: string | null
           data_review_text?: string | null
@@ -10330,10 +8727,8 @@ export type Database = {
           consent_at?: string | null
           consent_by?: string | null
           consent_client_name?: string | null
-          consent_signed_date?: string | null
           consent_signer_name?: string | null
           consent_signer_role?: string | null
-          consent_text?: string | null
           created_at?: string
           created_by?: string | null
           data_review_text?: string | null
@@ -11627,86 +10022,6 @@ export type Database = {
           },
         ]
       }
-      medication_change_proposals: {
-        Row: {
-          applied_medication_id: string | null
-          change_type: string
-          client_id: string
-          created_at: string
-          id: string
-          medication_id: string | null
-          organization_id: string
-          proposed_at: string
-          proposed_by: string
-          proposed_payload: NonNullable<Json>
-          review_notes: string | null
-          reviewed_at: string | null
-          reviewed_by: string | null
-          source: string
-          status: string
-          updated_at: string
-        }
-        ComputedFields: never
-        Insert: {
-          applied_medication_id?: string | null
-          change_type: string
-          client_id: string
-          created_at?: string
-          id?: string
-          medication_id?: string | null
-          organization_id: string
-          proposed_at?: string
-          proposed_by?: string
-          proposed_payload?: NonNullable<Json>
-          review_notes?: string | null
-          reviewed_at?: string | null
-          reviewed_by?: string | null
-          source?: string
-          status?: string
-          updated_at?: string
-        }
-        Update: {
-          applied_medication_id?: string | null
-          change_type?: string
-          client_id?: string
-          created_at?: string
-          id?: string
-          medication_id?: string | null
-          organization_id?: string
-          proposed_at?: string
-          proposed_by?: string
-          proposed_payload?: NonNullable<Json>
-          review_notes?: string | null
-          reviewed_at?: string | null
-          reviewed_by?: string | null
-          source?: string
-          status?: string
-          updated_at?: string
-        }
-        Relationships: [
-          {
-            foreignKeyName: "medication_change_proposals_applied_medication_id_fkey"
-            columns: ["applied_medication_id"]
-            isOneToOne: false
-            referencedRelation: "client_medications"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "medication_change_proposals_client_id_fkey"
-            columns: ["client_id"]
-            isOneToOne: false
-            referencedRelation: "clients"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "medication_change_proposals_medication_id_fkey"
-            columns: ["medication_id"]
-            isOneToOne: false
-            referencedRelation: "client_medications"
-            referencedColumns: ["id"]
-          },
-        ]
-      }
       medication_month_review_events: {
         Row: {
           action: string
@@ -11972,43 +10287,6 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
-      }
-      nectar_code_activations_backup_20260928b: {
-        Row: {
-          confirmed_at: string | null
-          confirmed_by: string | null
-          created_at: string | null
-          deactivated_at: string | null
-          deactivated_by: string | null
-          id: string | null
-          organization_id: string | null
-          requirement_count_at_confirm: number | null
-          service_code: string | null
-        }
-        ComputedFields: never
-        Insert: {
-          confirmed_at?: string | null
-          confirmed_by?: string | null
-          created_at?: string | null
-          deactivated_at?: string | null
-          deactivated_by?: string | null
-          id?: string | null
-          organization_id?: string | null
-          requirement_count_at_confirm?: number | null
-          service_code?: string | null
-        }
-        Update: {
-          confirmed_at?: string | null
-          confirmed_by?: string | null
-          created_at?: string | null
-          deactivated_at?: string | null
-          deactivated_by?: string | null
-          id?: string | null
-          organization_id?: string | null
-          requirement_count_at_confirm?: number | null
-          service_code?: string | null
-        }
-        Relationships: []
       }
       nectar_compliance_flags: {
         Row: {
@@ -13609,39 +11887,6 @@ export type Database = {
             foreignKeyName: "org_shift_behavior_settings_organization_id_fkey"
             columns: ["organization_id"]
             isOneToOne: true
-            referencedRelation: "organizations"
-            referencedColumns: ["id"]
-          },
-        ]
-      }
-      org_shopping_library: {
-        Row: {
-          created_at: string
-          id: string
-          item: string
-          last_used_at: string
-          organization_id: string
-        }
-        ComputedFields: never
-        Insert: {
-          created_at?: string
-          id?: string
-          item: string
-          last_used_at?: string
-          organization_id: string
-        }
-        Update: {
-          created_at?: string
-          id?: string
-          item?: string
-          last_used_at?: string
-          organization_id?: string
-        }
-        Relationships: [
-          {
-            foreignKeyName: "org_shopping_library_organization_id_fkey"
-            columns: ["organization_id"]
-            isOneToOne: false
             referencedRelation: "organizations"
             referencedColumns: ["id"]
           },
@@ -16289,49 +14534,6 @@ export type Database = {
           },
         ]
       }
-      shift_templates_backup_20260928b: {
-        Row: {
-          active: boolean | null
-          color: string | null
-          created_at: string | null
-          end_time: string | null
-          id: string | null
-          name: string | null
-          organization_id: string | null
-          sort: number | null
-          start_time: string | null
-          team_id: string | null
-          updated_at: string | null
-        }
-        ComputedFields: never
-        Insert: {
-          active?: boolean | null
-          color?: string | null
-          created_at?: string | null
-          end_time?: string | null
-          id?: string | null
-          name?: string | null
-          organization_id?: string | null
-          sort?: number | null
-          start_time?: string | null
-          team_id?: string | null
-          updated_at?: string | null
-        }
-        Update: {
-          active?: boolean | null
-          color?: string | null
-          created_at?: string | null
-          end_time?: string | null
-          id?: string | null
-          name?: string | null
-          organization_id?: string | null
-          sort?: number | null
-          start_time?: string | null
-          team_id?: string | null
-          updated_at?: string | null
-        }
-        Relationships: []
-      }
       shift_types: {
         Row: {
           archive_reason: string | null
@@ -18126,40 +16328,6 @@ export type Database = {
         }
         Relationships: []
       }
-      whiteboard_notes_backup_20260928b: {
-        Row: {
-          created_at: string | null
-          created_by: string | null
-          id: string | null
-          note_text: string | null
-          organization_id: string | null
-          subject_id: string | null
-          subject_type: string | null
-          updated_at: string | null
-        }
-        ComputedFields: never
-        Insert: {
-          created_at?: string | null
-          created_by?: string | null
-          id?: string | null
-          note_text?: string | null
-          organization_id?: string | null
-          subject_id?: string | null
-          subject_type?: string | null
-          updated_at?: string | null
-        }
-        Update: {
-          created_at?: string | null
-          created_by?: string | null
-          id?: string | null
-          note_text?: string | null
-          organization_id?: string | null
-          subject_id?: string | null
-          subject_type?: string | null
-          updated_at?: string | null
-        }
-        Relationships: []
-      }
     }
     Views: {
       day_program_billable_v: {
@@ -18321,10 +16489,6 @@ export type Database = {
           staff_user_id: string
         }[]
       }
-      apply_med_change_proposal: {
-        Args: { _proposal_id: string }
-        Returns: string
-      }
       apply_reviewed_pcsp: {
         Args: {
           _actor: string
@@ -18405,25 +16569,18 @@ export type Database = {
           advance_directive_notes: string | null
           advanced_directives: boolean | null
           allergies: string[]
-          authorized_dspd_codes: string[]
           bsp_status: string | null
           chronic_conditions: string[] | null
           client_photo_taken_on: string | null
           client_photo_url: string | null
           client_pid: string | null
-          clinical_alert: string | null
           court_orders: string[] | null
           created_at: string
           date_of_birth: string | null
-          day_program_provider: string | null
           delete_reason: string | null
           deleted_at: string | null
           deleted_by: string | null
-          dentist_address: string | null
-          dentist_name: string | null
-          dentist_phone: string | null
           diagnoses: string[] | null
-          dietary_needs: string | null
           diets: string[]
           disability_category: string | null
           discharge_date: string | null
@@ -18431,16 +16588,6 @@ export type Database = {
           dnr_location: string | null
           dnr_status: string | null
           dysphagia: boolean
-          emergency_contact_2_address: string | null
-          emergency_contact_2_instructions: string | null
-          emergency_contact_2_name: string | null
-          emergency_contact_2_phone: string | null
-          emergency_contact_2_relationship: string | null
-          emergency_contact_address: string | null
-          emergency_contact_instructions: string | null
-          emergency_contact_name: string | null
-          emergency_contact_phone: string | null
-          emergency_contact_relationship: string | null
           emergency_medical_treatment_authorization: boolean | null
           emergency_plan: string | null
           ethnic_origin: string | null
@@ -18453,11 +16600,6 @@ export type Database = {
           geofence_radius_feet: number
           grievance_acknowledged: boolean | null
           grievance_signed_date: string | null
-          guardian_address: string | null
-          guardian_email: string | null
-          guardian_name: string | null
-          guardian_phone: string | null
-          guardian_relationship: string | null
           hair_color: string | null
           has_abi: boolean
           height_inches: number | null
@@ -18476,66 +16618,31 @@ export type Database = {
           intake_date: string | null
           intake_status: string
           is_own_guardian: boolean
-          job_code: string[]
           last_name: string
           level_of_need: string | null
           mailing_address: string | null
           meal_actuals_assignee: string | null
-          med_prescriber_name: string | null
-          med_prescriber_phone: string | null
           medicaid_case_number: string | null
           medicaid_id: string | null
-          medical_insurance: string | null
-          medicare_number: string | null
           mobility: string[]
           needs_shopping_help: boolean
-          neurologist_name: string | null
-          neurologist_phone: string | null
           organization_id: string
           palliative_care_status: string | null
           payment_sources: string[] | null
-          pcp_name: string | null
-          pcp_phone: string | null
-          pcsp_expiration_date: string | null
-          pcsp_goals: string[]
-          pcsp_signed_date: string | null
           personal_belongings_inventory: string[] | null
-          pertinent_health_notes: string | null
           phone_number: string | null
           physical_address: string | null
-          physician_address: string | null
           place_of_birth: string | null
           places_frequented: string | null
-          plan_year: string | null
           polst_status: string | null
-          preferred_activities: string[] | null
-          preferred_living: string | null
-          prescriber_name: string | null
-          prescriber_phone: string | null
-          primary_care_name: string | null
-          primary_care_phone: string | null
-          private_insurance: string | null
-          profile_photo_url: string | null
-          psychiatrist_address: string | null
-          psychiatrist_name: string | null
-          psychiatrist_phone: string | null
           religion: string | null
-          residential_provider: string | null
           rights_restrictions: string[] | null
           roommates: string[] | null
-          self_admin_med_support: boolean
-          self_admin_med_support_locked: boolean
           special_directions: string | null
-          specialist_name: string | null
-          specialist_phone: string | null
           ssn_last4: string | null
           staff_ratio: string | null
           state_id_expires_on: string | null
           state_id_number: string | null
-          support_coordinator_company: string | null
-          support_coordinator_email: string | null
-          support_coordinator_name: string | null
-          support_coordinator_phone: string | null
           swallowing_alerts: string[]
           team_id: string | null
           weight_pounds: number | null
@@ -18969,10 +17076,6 @@ export type Database = {
           _prescriber_notified?: boolean
           _tried_first?: string
         }
-        Returns: undefined
-      }
-      reject_med_change_proposal: {
-        Args: { _notes: string; _proposal_id: string }
         Returns: undefined
       }
       respond_to_swap_request: {

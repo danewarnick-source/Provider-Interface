@@ -35,8 +35,7 @@ describe("STAFF_MED_COLUMNS", () => {
       "scheduled_times",
     ])
       assert.ok(cols.includes(c), c);
-    for (const c of ["scheduled_time", "self_admin_med_support", "support_level", "frequency"])
-      assert.ok(!cols.includes(c), c);
+    assert.ok(!cols.includes("frequency"));
     assert.ok(!TRAINING_MED_COLUMNS.split(", ").includes("frequency"));
   });
 });

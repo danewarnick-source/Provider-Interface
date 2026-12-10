@@ -19,14 +19,14 @@ import { enrichNamesFromFull, firstNameWithMiddle } from "@/lib/person-name";
 import { activeContacts, loadClientContacts } from "../contacts/contacts";
 import { applyContactMergePlan, planContactMerge } from "../contacts/contacts-merge";
 import { loadActiveCodesAsService } from "../services/codes";
-import { appendGoalsToCurrentPlan } from "../plans/plans-write";
+import { appendGoalsToCurrentPlan, importPlanYear } from "../plans/plans-write";
 import {
-  LEGACY_ALERT_KEY,
-  LEGACY_CONTACT_KEYS,
-  LEGACY_SINGLE_SOURCE_KEYS,
-  legacyContactsForClient,
-  singleSourcesFromLegacy,
-} from "../legacy-fields";
+  IMPORT_ALERT_KEY,
+  IMPORT_CONTACT_KEYS,
+  IMPORT_SINGLE_SOURCE_KEYS,
+  contactsFromImport,
+  aboutMeFromImport,
+} from "../import-contact-keys";
 import {
   type ApplyExtractedCtx,
   type ExtractedField,
@@ -125,7 +125,7 @@ export async function applyExtractedFieldsToClient(
       "special_directions, allergies, dysphagia, swallowing_alerts, diets, mobility, " +
       "team_id, " +
       "bsp_status, insurance, about_me, housing_voucher, " +
-      "plan_year, disability_category, staff_ratio, " +
+      "disability_category, staff_ratio, " +
       "advanced_directives, emergency_medical_treatment_authorization, " +
       "diagnoses, chronic_conditions, immunizations, court_orders, rights_restrictions, " +
       "roommates, personal_belongings_inventory, " +
@@ -276,13 +276,13 @@ export async function applyExtractedFieldsToClient(
   // Contacts (guardian, emergency, support coordinator, doctors) are merged
   // into client_contacts below, after the code rows are classified.
   const flatContacts: Record<string, string | null> = {};
-  for (const [key, target] of Object.entries(LEGACY_CONTACT_KEYS)) {
+  for (const [key, target] of Object.entries(IMPORT_CONTACT_KEYS)) {
     if (isOwnVal === true && target.role === "guardian") continue;
     const f = byKey.get(key);
     if (f) flatContacts[key] = fieldText(f);
   }
 
-  setScalarText("special_directions", LEGACY_ALERT_KEY);
+  setScalarText("special_directions", IMPORT_ALERT_KEY);
   if (!update.special_directions) setScalarText("special_directions", "special_directions");
   setScalarBool("dysphagia", "dysphagia");
 
@@ -309,16 +309,16 @@ export async function applyExtractedFieldsToClient(
 
   // Medical / compliance
   setScalarText("bsp_status", "bsp_status");
-  setScalarText("insurance", LEGACY_SINGLE_SOURCE_KEYS.insurance);
+  setScalarText("insurance", IMPORT_SINGLE_SOURCE_KEYS.insurance);
   setScalarText("housing_voucher", "housing_voucher");
   // About me ← preferred activities / living (only fills an empty About me).
   {
-    const activities = byKey.get(LEGACY_SINGLE_SOURCE_KEYS.activities);
-    const living = byKey.get(LEGACY_SINGLE_SOURCE_KEYS.living);
-    const aboutMe = singleSourcesFromLegacy({
-      preferred_activities: activities ? fieldArray(activities) : null,
-      preferred_living: living ? fieldText(living) : null,
-    }).about_me;
+    const activities = byKey.get(IMPORT_SINGLE_SOURCE_KEYS.activities);
+    const living = byKey.get(IMPORT_SINGLE_SOURCE_KEYS.living);
+    const aboutMe = aboutMeFromImport({
+      activities: activities ? fieldArray(activities) : null,
+      living: living ? fieldText(living) : null,
+    });
     const cur = (client as Record<string, unknown>).about_me as string | null;
     if (aboutMe && !cur?.trim()) {
       update.about_me = aboutMe;
@@ -328,10 +328,8 @@ export async function applyExtractedFieldsToClient(
       void writeScalarConflict("about_me", cur, aboutMe);
     }
   }
-  setScalarText("plan_year", "plan_year");
   setScalarText("disability_category", "disability_category");
   setScalarText("staff_ratio", "staff_ratio");
-  setScalarDate("pcsp_expiration_date", "pcsp_expiration_date");
 
 
   // End-of-life / advanced care — extractor maps real document wording onto
@@ -381,7 +379,7 @@ export async function applyExtractedFieldsToClient(
 
   // ── Contacts → client_contacts (fill gaps, never overwrite; conflicts flagged) ──
   {
-    const incoming = legacyContactsForClient(flatContacts, [], externalProviders);
+    const incoming = contactsFromImport(flatContacts, externalProviders);
     if (incoming.length) {
       try {
         const existing = activeContacts(await loadClientContacts(supabase, [clientId]));
@@ -395,6 +393,23 @@ export async function applyExtractedFieldsToClient(
       } catch (err) {
         await onError("client_contacts_merge_error", (err as Error).message);
       }
+    }
+  }
+
+  // ── Plan year / PCSP end date → client_plans (added unless that plan year exists) ──
+  const planYearF = byKey.get("plan_year");
+  const planEndF = byKey.get("pcsp_expiration_date");
+  if (planYearF || planEndF) {
+    try {
+      const planId = await importPlanYear(supabase, {
+        organizationId,
+        clientId,
+        plan_year: planYearF ? fieldText(planYearF) : null,
+        pcsp_expiration_date: planEndF ? fieldDate(planEndF) : null,
+      });
+      if (planId) autofilled.push("client_plans");
+    } catch (err) {
+      await onError("client_plans_import_error", (err as Error).message);
     }
   }
 

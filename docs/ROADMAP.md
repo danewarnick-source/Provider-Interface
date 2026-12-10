@@ -54,3 +54,4 @@ Status: `audit` → `demo` → `demo approved` → `building` → `live` (✅ = 
 | 2026-11-13 | 274 | 1,773 | 376,664 |
 | 2026-11-13 (after B1 + B2 + B3) | 274 | 1,820 | 378,853 |
 | 2026-11-18 (after Settings › Homes + cleanup) | 271 | 1,841 | 378,723 |
+| 2026-12-10 (after overdue cleanups: training backups, meal planner, client leftovers, Meds M6, Clients P12) | 239 | 2,002 | 399,200 |

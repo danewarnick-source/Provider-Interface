@@ -415,7 +415,6 @@ function tableRows(table: string, opts: MockOptions, personaId: string): Row[] {
       return hhsAttendanceRows();
     case "hhs_daily_records_v":
       return hhsDailyRecordRows();
-    case "client_external_services":
     case "client_medications":
     case "client_documents":
     case "incident_reports":
@@ -736,7 +735,6 @@ function emptyClientCareData(clientId: string) {
   };
   return {
     identity,
-    flags: { self_admin_med_support: false, self_admin_med_support_locked: false },
     plan: null,
     goals: [],
     medications: [],

@@ -107,7 +107,6 @@ function tnsClientRows(): Record<string, unknown>[] {
     special_directions: null,
     date_of_birth: null,
     feature_config: { emar: false },
-    profile_photo_url: null,
     allergies: [],
     dysphagia: false,
     swallowing_alerts: [],

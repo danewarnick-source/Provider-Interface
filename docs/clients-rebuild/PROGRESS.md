@@ -407,3 +407,10 @@ One short report per prompt. A new session continues from the first prompt not m
 - **Migration:** `20261007100000_clients_discharge_removes_team_atomically` (additive; replaces `discharge_client`, same signature). Jeff applied it in the SQL editor, because the Supabase tool holds DELETE statements for a confirmation this session can't show. It's recorded in `schema_migrations`, and the live function body matches the file exactly.
 - **Live check:** a discharge of a real client inside a block that always rolls back took the team from 3 to 0, kept all 3 in the snapshot and set the status. A second call refused ("already discharged"). After the rollback the client is still active with its team, and `client_discharges` still has 0 rows.
 - **Checks:** tsc 203 errors before and after. Unit tests 1838 pass, 5 fail; the 5 are the ones already failing on main. Build passes.
+
+## P12: drop the old client fields
+- **Status:** done Dec 10. Code removed in https://github.com/danewarnick-source/Provider-Interface/pull/521 (`legacy-fields.ts` → `import-contact-keys.ts`, `legacy-plans.ts` folded into `plans-write.ts`; Smart Import writes plans to `client_plans`); drops applied live after it merged.
+- **Migrations:** `20261210232904_cleanup_b_drop_client_leftovers` (client_notes, client budgets, HRC consent columns) and `20261210232922_cleanup_b_drop_client_legacy_columns` (55 `clients` columns, `client_specific_trainings.goals`, client_emergency_contacts, client_external_services, and the code-copy and guardian triggers).
+- **Data:** checked client by client; every value was in its new home except test data, which Dane said to drop.
+- **Discharged status:** stays `'archived'` (Dane).
+- **Smart Import:** extraction keys keep their old names (JSON keys, not columns), so stored import jobs need no migration.

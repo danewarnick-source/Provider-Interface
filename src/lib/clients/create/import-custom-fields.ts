@@ -3,7 +3,11 @@
 // and tracked fields with no data flagged "unknown" for someone to confirm.
 import { loadClientContacts } from "../contacts/contacts";
 import { guardianGap, guardianStatus } from "../contacts/guardian";
-import { LEGACY_ALERT_KEY, LEGACY_CONTACT_KEYS, LEGACY_SINGLE_SOURCE_KEYS } from "../legacy-fields";
+import {
+  IMPORT_ALERT_KEY,
+  IMPORT_CONTACT_KEYS,
+  IMPORT_SINGLE_SOURCE_KEYS,
+} from "../import-contact-keys";
 import {
   type ExtractedField,
   type ImportRun,
@@ -63,17 +67,17 @@ export async function applyImportedCustomFields(run: ImportRun): Promise<void> {
     // Mailing address is no longer kept: known so it is dropped, not turned into a custom field.
     "mailing_address",
     // Contacts (→ client_contacts) and the must-knows alert (→ special_directions)
-    ...Object.keys(LEGACY_CONTACT_KEYS), LEGACY_ALERT_KEY,
+    ...Object.keys(IMPORT_CONTACT_KEYS), IMPORT_ALERT_KEY,
     "is_own_guardian",
-    // self_admin_med_support is known so it is dropped: support is per medication (how_taken).
-    "special_directions", "dysphagia", "self_admin_med_support",
+    "special_directions", "dysphagia",
     "allergies", "swallowing_alerts", "pcsp_goal",
     "billing_code_row", "service_code", "rate", "max_units", "unit_type",
     "weekly_cap_units", "plan_start", "plan_end",
     "team_name", "staff_ratio",
     "client_medication", "pcsp_has_medications",
     // Medical / compliance
-    "bsp_status", "housing_voucher", ...Object.values(LEGACY_SINGLE_SOURCE_KEYS),
+    "bsp_status", "housing_voucher", ...Object.values(IMPORT_SINGLE_SOURCE_KEYS),
+    // Plan year and PCSP end date land in client_plans (import-schema.ts).
     "plan_year", "disability_category", "pcsp_expiration_date",
     "advanced_directives", "emergency_medical_treatment_authorization",
     "has_abi", "hr_applicable", "dnr_applicable",
@@ -183,7 +187,7 @@ export async function applyImportedCustomFields(run: ImportRun): Promise<void> {
       // Custom-field-backed tracked fields.
       const builtIn = new Set([
         "medications", "allergies", "dysphagia", "swallowing_alerts",
-        LEGACY_ALERT_KEY, "guardian",
+        IMPORT_ALERT_KEY, "guardian",
       ]);
       const customKeys = TRACKED_FIELDS
         .map((f: { key: string }) => f.key)
@@ -217,7 +221,7 @@ export async function applyImportedCustomFields(run: ImportRun): Promise<void> {
         allergies: Array.isArray(cur.allergies) && cur.allergies.length > 0,
         dysphagia: cur.dysphagia === true,
         swallowing_alerts: Array.isArray(cur.swallowing_alerts) && cur.swallowing_alerts.length > 0,
-        [LEGACY_ALERT_KEY]: !!(cur.special_directions && String(cur.special_directions).trim()),
+        [IMPORT_ALERT_KEY]: !!(cur.special_directions && String(cur.special_directions).trim()),
         guardian:
           guardianGap(
             guardianStatus(cur.is_own_guardian, await loadClientContacts(supabase, [clientId])),

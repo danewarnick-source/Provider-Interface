@@ -10,7 +10,7 @@
 //
 // extractionKeys lets the same canonical field absorb aliases the AI/PCSP
 // parser may emit (e.g. "sc_name", "coordinator_name" → the support coordinator's name).
-// Contact field keys are the old flat keys the extractor emits (legacy-fields.ts).
+// Contact field keys are the flat keys the extractor emits (import-contact-keys.ts).
 
 import { primaryContact, setContactParts, type ClientContact } from "../contacts/contacts.ts";
 import type { ProfileCustomsMap, ProfileField } from "./profile-field-registry.ts";

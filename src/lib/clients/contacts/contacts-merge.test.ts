@@ -2,14 +2,14 @@ import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import { planContactMerge } from "./contacts-merge.ts";
 import type { ClientContact } from "./contacts.ts";
-import type { BackfilledContact } from "../legacy-fields.ts";
+import type { ImportedContact } from "../import-contact-keys.ts";
 
 const have = (p: Partial<ClientContact>): ClientContact => ({
   id: p.id ?? "e", organization_id: "o", client_id: "a", role: p.role ?? "emergency", name: p.name ?? "Sample Person",
   relationship: null, phone: null, email: null, address: null, company: null, notes: null,
   is_primary: p.is_primary ?? true, sort: 0, ended_on: null, ...p,
 });
-const incoming = (p: Partial<BackfilledContact>): BackfilledContact => ({
+const incoming = (p: Partial<ImportedContact>): ImportedContact => ({
   role: p.role ?? "emergency", name: p.name ?? "Sample Person", relationship: null, phone: null, email: null,
   address: null, company: null, notes: null, is_primary: p.is_primary ?? true, sort: 0, ended_on: null, ...p,
 });

@@ -37,7 +37,7 @@ export type OutlookRow = {
 const HOST_HOME = new Set(["HHS", "PPS"]);
 
 type Punch = {
-  client_id: string;
+  client_id: string | null;
   service_type_code: string;
   clock_in_timestamp: string;
   clock_out_timestamp: string | null;

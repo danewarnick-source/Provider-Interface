@@ -3,10 +3,9 @@
 // callers run assertCanManageClient (or an equivalent admin check) first.
 // Nothing is deleted: replaced plans become 'past'.
 
-import { todayYmd } from "../dates.ts";
+import { parseLocalDate, todayYmd } from "../dates.ts";
 import { assertRowsChanged } from "../writes.ts";
-import { normalizeCodes, planStatusOn, type PlanSource } from "./plans.ts";
-import { legacyPlanForClient } from "./legacy-plans.ts";
+import { normalizeCodes, planStatusOn, type PlanSource, type PlanStatus } from "./plans.ts";
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Sb = { from: (table: string) => any };
@@ -114,6 +113,60 @@ export async function appendGoalsToCurrentPlan(
   });
 }
 
+interface ImportedPlanFields {
+  plan_year: string | null;
+  pcsp_expiration_date: string | null;
+}
+
+export interface ImportedPlan {
+  start_date: string | null;
+  end_date: string | null;
+  status: Exclude<PlanStatus, "past">;
+  label: string | null;
+}
+
+const RANGE = /^\s*(\d{1,2})\/(\d{1,2})\/(\d{4})\s*-\s*(\d{1,2})\/(\d{1,2})\/(\d{4})\s*$/;
+const p2 = (n: string | number) => String(n).padStart(2, "0");
+
+function mdy(m: string, d: string, y: string): string | null {
+  const v = `${y}-${p2(m)}-${p2(d)}`;
+  return parseLocalDate(v) ? v : null;
+}
+
+/** "end date minus one year plus one day" for a plan known only by its end. */
+function yearBefore(end: string): string | null {
+  const d = parseLocalDate(end);
+  if (!d) return null;
+  const start = new Date(d.getFullYear() - 1, d.getMonth(), d.getDate() + 1);
+  return `${start.getFullYear()}-${p2(start.getMonth() + 1)}-${p2(start.getDate())}`;
+}
+
+/**
+ * The plan an import describes. Dates come from a "MM/DD/YYYY - MM/DD/YYYY"
+ * plan year, else from the PCSP end date (start = a year before). A bare
+ * "2025-2026" label gives no days, so the plan stays undated (label kept).
+ */
+export function planFromImport(c: ImportedPlanFields, today: string): ImportedPlan {
+  const label = c.plan_year?.trim() || null;
+  const m = label ? RANGE.exec(label) : null;
+  let start_date: string | null = null;
+  let end_date: string | null = null;
+  if (m) {
+    start_date = mdy(m[1], m[2], m[3]);
+    end_date = mdy(m[4], m[5], m[6]);
+  } else if (parseLocalDate(c.pcsp_expiration_date)) {
+    end_date = String(c.pcsp_expiration_date).slice(0, 10);
+    start_date = yearBefore(end_date);
+  }
+  const status =
+    start_date && start_date > today
+      ? "upcoming"
+      : end_date && end_date < today
+        ? "ended"
+        : "current";
+  return { start_date, end_date, status, label };
+}
+
 /**
  * Smart import: a plan year from an imported "plan year" / PCSP end date,
  * unless the client already has that plan year. Returns the new plan id, or
@@ -124,7 +177,7 @@ export async function importPlanYear(
   a: { organizationId: string; clientId: string; userId?: string | null;
        plan_year: string | null; pcsp_expiration_date: string | null },
 ): Promise<string | null> {
-  const m = legacyPlanForClient(a, todayYmd());
+  const m = planFromImport(a, todayYmd());
   if (!m.start_date && !m.end_date && !m.label) return null;
   const { data, error } = await sb.from("client_plans").select("id, start_date, end_date, label").eq("client_id", a.clientId);
   if (error) throw new Error(error.message);

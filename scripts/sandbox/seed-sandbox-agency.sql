@@ -133,16 +133,20 @@ begin
   loop
     if not exists (select 1 from clients where organization_id = v_org and medicaid_id = v_client_row.medicaid_id) then
       insert into clients (organization_id, first_name, last_name, date_of_birth, medicaid_id, team_id,
-                           is_own_guardian, guardian_name, guardian_phone, guardian_relationship,
-                           intake_status, staff_ratio, account_status, physical_address,
-                           plan_year, admission_date, hive_start_date)
+                           is_own_guardian, intake_status, staff_ratio, account_status, physical_address,
+                           admission_date, hive_start_date)
       values (v_org, v_client_row.first_name, v_client_row.last_name, v_client_row.dob,
               v_client_row.medicaid_id, v_client_row.team_id, v_client_row.own_guardian,
-              v_client_row.guardian_name, v_client_row.guardian_phone,
-              case when v_client_row.guardian_name is null then null else 'Parent' end,
               v_client_row.intake_status, v_client_row.staff_ratio, 'active',
               coalesce((select address from teams where id = v_client_row.team_id), '400 Aspen Way, Sandy, UT 84070'),
-              '2026-2027', date '2026-07-01', date '2026-07-01');
+              date '2026-07-01', date '2026-07-01')
+      returning id into v_client;
+      if v_client_row.guardian_name is not null then
+        insert into client_contacts (organization_id, client_id, role, name, relationship, phone, is_primary, sort)
+        values (v_org, v_client, 'guardian', v_client_row.guardian_name, 'Parent', v_client_row.guardian_phone, true, 0);
+      end if;
+      insert into client_plans (organization_id, client_id, start_date, end_date, status, label, source)
+      values (v_org, v_client, date '2026-07-01', date '2027-06-30', 'current', '2026-2027', 'manual');
     end if;
   end loop;
 

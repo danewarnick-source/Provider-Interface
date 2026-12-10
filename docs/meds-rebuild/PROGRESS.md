@@ -44,3 +44,8 @@ One short report per prompt, newest last.
 - Decision for Jeff: no agency has medication training set up live, so staff can still log doses (training_checked='not_set_up'). Admins see "Set up medication training in Evidence".
 - Not done: the MAR PDF prints only the count before the dose; nobody has looked at the screens in a browser.
 - tsc 203 → 203; build passes; unit tests 2385/2390, same 5 base failures.
+
+## M6 — Drop the old columns — DONE (Dec 10)
+- Code removed in https://github.com/danewarnick-source/Provider-Interface/pull/521 (support_level writes, `supportLevelForHowTaken`, the self-admin lock list); drop applied live after it merged as `20261210233114_cleanup_b_meds_m6`.
+- `log_medication_dose` no longer writes the refill columns (only the inventory UPDATE changed). Dropped `medication_change_proposals` with its two functions, the client self-admin flags and their trigger, 11 `client_medications` columns, and the "staff update own emar" policy. The administered dedupe index now covers every source (`emar_logs_administered_any_source_dedupe`).
+- tsc 213 → 213; build passes; unit tests 2525 pass, the 8 known failures.

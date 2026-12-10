@@ -1,7 +1,6 @@
 // Client autofill, medications: extracted medications become client_medications
 // rows, and a PCSP that says "no medications" turns MAR off.
 import { howTakenFromImport, scheduledTimesFromImport } from "@/lib/medications/import-map";
-import { supportLevelForHowTaken } from "@/lib/medications/med-rules";
 import { type ImportRun, asString, boolFromAny, fieldBool, fieldText } from "./import-fields";
 
 /**
@@ -54,7 +53,6 @@ export async function applyImportedMeds(run: ImportRun): Promise<void> {
         const scheduledTimes = scheduledTimesFromImport(row);
         const howTaken = howTakenFromImport(row.support_level);
         const instructions = asString(row.instructions) ?? asString(row.support_explanation) ?? asString(row.schedule);
-        const supportExplanation = asString(row.support_explanation) ?? instructions ?? "Review medication support instructions from the source document.";
         const { error: medErr } = await supabase.from("client_medications").insert({
           organization_id: organizationId,
           client_id: clientId,
@@ -62,13 +60,10 @@ export async function applyImportedMeds(run: ImportRun): Promise<void> {
           dosage,
           route: asString(row.route),
           frequency: asString(row.frequency ?? row.schedule),
-          scheduled_time: scheduledTimes[0] ?? null,
           scheduled_times: scheduledTimes,
           prescriber: asString(row.prescriber),
           instructions,
           how_taken: howTaken,
-          support_level: supportLevelForHowTaken(howTaken),
-          support_explanation: supportExplanation,
           is_prn: boolFromAny(row.is_prn),
           prn_instructions: asString(row.prn_instructions),
           purpose: asString(row.purpose),

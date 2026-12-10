@@ -133,7 +133,7 @@ export const logMedicationPass = createServerFn({ method: "POST" })
     if (problem) throw new Error(problem);
 
     const given = data.outcome === "given";
-    // how_taken decides who gives it (support_level stays written for main until M6).
+    // how_taken decides who gives it.
     const role = administratorRole(m.how_taken, data.nurseRole);
     if (given) {
       if (isHandsOn(role)) {
