@@ -4,7 +4,6 @@ import { useServerFn } from "@tanstack/react-start";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import {
-  AlertTriangle,
   ArrowLeft,
   CheckCircle2,
   Clock,
@@ -18,7 +17,9 @@ import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/use-auth";
 import { useAccess } from "@/hooks/use-access";
 import { acknowledgeCallout } from "@/lib/scheduler/needs.functions";
-import { calloutUrgency, callOutOfShift, lockCalloutCoverage } from "@/lib/scheduler/callout.functions";
+import { calloutUrgency, lockCalloutCoverage } from "@/lib/scheduler/callout.functions";
+import { dayKey } from "@/lib/scheduler/time";
+import { CantMakeIt } from "@/components/scheduler/phone/cant-make-it";
 import { staffClockOutSearch } from "@/lib/staff-clock-out";
 import { monthlySupportHoursTarget } from "@/lib/scheduler/hhs-visit";
 import { Button } from "@/components/ui/button";
@@ -403,7 +404,6 @@ function MarPanel({ shift }: { shift: Shift }) {
 
 function CalloutPanel({ shift, userId }: { shift: Shift; userId?: string }) {
   const qc = useQueryClient();
-  const [reason, setReason] = useState("");
   const { data: existing } = useQuery({
     queryKey: ["callout", shift.id],
     queryFn: async () => {
@@ -425,13 +425,6 @@ function CalloutPanel({ shift, userId }: { shift: Shift; userId?: string }) {
     qc.invalidateQueries({ queryKey: ["callout", shift.id] });
     qc.invalidateQueries({ queryKey: ["callout-events", existing?.id] });
   };
-
-  const callOutFn = useServerFn(callOutOfShift);
-  const callOut = useMutation({
-    mutationFn: () => callOutFn({ data: { organization_id: shift.organization_id, shift_id: shift.id, reason } }),
-    onSuccess: () => { toast.success("Call-out received. Your scheduler has been notified."); setReason(""); invalidate(); },
-    onError: (e: any) => toast.error(e.message ?? "Call-out failed"),
-  });
 
   const acknowledgeFn = useServerFn(acknowledgeCallout);
   const acknowledge = useMutation({
@@ -480,14 +473,16 @@ function CalloutPanel({ shift, userId }: { shift: Shift; userId?: string }) {
     );
   }
 
+  // Only the shift's own team member calls out; the form is the phone's.
+  if (shift.staff_id !== userId || new Date(shift.ends_at).getTime() <= Date.now()) return null;
   return (
-    <section className="rounded-xl border border-border bg-card p-4">
-      <h2 className="text-sm font-semibold flex items-center gap-2"><AlertTriangle className="h-4 w-4 text-amber-600" /> Can't make this shift?</h2>
-      <p className="text-xs text-muted-foreground mt-1">Calling out notifies your scheduler, who decides how to cover the shift. Urgency scales by shift proximity (currently <strong>{urgency}</strong>).</p>
-      <Textarea rows={2} placeholder="Reason (optional)" value={reason} onChange={(e) => setReason(e.target.value)} className="mt-2 text-sm" />
-      <Button variant="destructive" size="sm" className="mt-2" onClick={() => callOut.mutate()} disabled={callOut.isPending || !userId}>
-        Call out
-      </Button>
+    <section className="space-y-2">
+      <p className="text-xs text-muted-foreground">Urgency scales with how soon the shift starts (now <strong>{urgency}</strong>).</p>
+      <CantMakeIt
+        organizationId={shift.organization_id}
+        shiftId={shift.id}
+        startsToday={dayKey(shift.starts_at) === dayKey(new Date())}
+      />
     </section>
   );
 }

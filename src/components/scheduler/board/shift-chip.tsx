@@ -1,6 +1,7 @@
 // One shift on the board: time, code, who or where, and its flag ("! reminder"
 // or "✕ block" from the rule engine). Dashed = draft, red = open, grey = cancelled,
-// gold edge = changed since it was published and not sent yet (B4).
+// gold edge = changed since it was published and not sent yet (B4), ✓ = the
+// team member confirmed it from their phone (B12).
 // Drag it to another day or person to move it (Alt-drag copies); drag its top or
 // bottom edge to change the start or end (every 8 px is 15 minutes). The drop
 // handler is in board-grid.tsx. Click opens the shift drawer.
@@ -108,6 +109,14 @@ export function ShiftChip({ s, view, rowKey }: { s: BoardShift; view: View; rowK
       >
         <span className="flex items-center gap-1 font-bold">
           {fmtSpan(s)} <CodeTag code={s.service_code} />
+          {s.confirmed_at && s.staff_id && (
+            <span
+              className="text-[10px] font-semibold text-[var(--hive-ok)]"
+              title="Confirmed by the team member"
+            >
+              ✓
+            </span>
+          )}
           {s.shift_type === "paired" && (
             <span className="text-[10px] font-semibold text-[var(--hive-info)]">paired</span>
           )}

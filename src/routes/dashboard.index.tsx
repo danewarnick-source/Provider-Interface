@@ -5,7 +5,7 @@ import { useServerFn } from "@tanstack/react-start";
 import { Link } from "@tanstack/react-router";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/use-auth";
-import { useTodayShift } from "@/hooks/use-today-shift";
+import { useActiveShift } from "@/hooks/use-active-shift";
 import { useCurrentOrg } from "@/hooks/use-org";
 import { usePortalView } from "@/hooks/use-portal-view";
 import { useNavigate } from "@tanstack/react-router";
@@ -16,7 +16,7 @@ import { displayPersonName } from "@/lib/person-name";
 
 import { StaffClientGrid } from "@/components/staff-client-grid";
 import { StaffPageHeader } from "@/components/staff-mobile/staff-page-header";
-import { TodayHero } from "@/components/staff-mobile/today-hero";
+import { TodayCard } from "@/components/scheduler/phone/today-card";
 import { NectarPayPeriodCard } from "@/components/staff-mobile/nectar-pay-period-card";
 import { AdminHomeDashboard } from "@/components/admin-home/admin-home-dashboard";
 import { staffClockOutSearch } from "@/lib/staff-clock-out";
@@ -37,7 +37,7 @@ export const Route = createFileRoute("/dashboard/")({
 
 function ComplianceInbox() {
   const { user } = useAuth();
-  const { active } = useTodayShift();
+  const { data: active } = useActiveShift();
   const navigate = useNavigate();
 
   const { data: rejectedLogs = [] } = useQuery({
@@ -251,7 +251,7 @@ function StaffCaseloadHome() {
           <NectarPayPeriodCard open onOpenChange={onNectarOpenChange} />
         ) : null}
       </div>
-      <TodayHero />
+      <TodayCard />
       {!nectarOpen ? (
         <NectarPayPeriodCard open={false} onOpenChange={onNectarOpenChange} />
       ) : null}

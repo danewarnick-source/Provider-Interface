@@ -34,7 +34,8 @@ import { FormsHubTab } from "@/components/workspace/forms-hub-tab";
 import { ReimbursementShiftPanel } from "@/components/staff-mobile/reimbursement-shift-panel";
 import { ClientSpendingShiftPanel } from "@/components/staff-mobile/client-spending-shift-panel";
 import { useActiveShift } from "@/hooks/use-active-shift";
-import { useTodayShifts } from "@/hooks/use-today-shifts";
+import { useMyShifts } from "@/hooks/use-my-shifts";
+import { dayKey } from "@/lib/scheduler/time";
 import { ClientPhoto } from "@/components/client-photo";
 import { FaceSheetButton } from "@/components/clients/profile/face-sheet-button";
 import { useClientFeature, clientFeatureVisible } from "@/lib/clients/features";
@@ -133,8 +134,9 @@ function ClientWorkspace() {
   const allowedHourly = useMemo(() => allowedCodes.filter(isClockableServiceCode), [allowedCodes]);
 
   // Auto-prefill the clock-in service code from today's scheduled shift for
-  // this client, even when the user didn't arrive via the Today hero deep link.
-  const { data: todayShifts } = useTodayShifts();
+  // this client, even when the user didn't arrive from the Today card.
+  const today = dayKey(new Date());
+  const { data: todayShifts } = useMyShifts(today, today);
   const scheduledCode = useMemo(() => {
     if (presetCode) return undefined; // URL wins
     const mine = (todayShifts ?? []).filter((s) => s.client_id === clientId && !!s.service_code);

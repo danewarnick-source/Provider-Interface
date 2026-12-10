@@ -31,17 +31,11 @@ describe("staff clock-out click handlers open the verification form", () => {
     );
   });
 
-  it("caseload Return to shift / End shift deep-links with verify=1", () => {
-    const hero = readFileSync(
-      fileURLToPath(new URL("../components/staff-mobile/today-hero.tsx", import.meta.url)),
-      "utf8",
-    );
+  it("caseload End shift deep-links with verify=1", () => {
     const dual = readFileSync(
       fileURLToPath(new URL("../components/staff-mobile/dual-caseload-actions.tsx", import.meta.url)),
       "utf8",
     );
-    assert.match(hero, /staffClockOutSearch/);
-    assert.match(hero, /Clock out now|Return to shift/);
     assert.match(dual, /staffClockOutSearch/);
     assert.doesNotMatch(
       dual,

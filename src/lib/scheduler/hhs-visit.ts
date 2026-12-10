@@ -66,14 +66,6 @@ export const HHS_EXPLAINER_BANNER =
 /** localStorage-free, per-user dismissal key for the explainer banner. */
 export const HHS_EXPLAINER_PREF_KEY = "hhs_host_home_explainer";
 
-/** "Jane D. — Host Home (HHS)" for a host-home location/row. */
-export function hostHomeRowLabel(firstName?: string | null, lastName?: string | null): string {
-  const f = (firstName ?? "").trim();
-  const li = (lastName ?? "").trim().charAt(0);
-  const who = [f, li ? `${li}.` : ""].filter(Boolean).join(" ").trim();
-  return who ? `${who} — Host Home (HHS)` : "Host Home (HHS)";
-}
-
 /** Weekly→monthly support-hours target (×4.33), or null when none is set. */
 export function monthlySupportHoursTarget(weeklyHours?: number | null): number | null {
   if (weeklyHours == null || !Number.isFinite(weeklyHours) || weeklyHours <= 0) return null;
