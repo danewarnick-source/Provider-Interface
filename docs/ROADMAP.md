@@ -2,7 +2,7 @@
 
 Read this before planning or building anything. Update it at the end of every session ("update the roadmap and decisions, then commit"). Owner decisions are in `docs/decisions.md`.
 
-**Next up:** Dane tests B7 (group home page, new PR). Then B7b (host away → coverage).
+**Next up:** B7b (host away → coverage): plan in `docs/scheduler-rebuild/B7b-PLAN.md`, waiting for Dane's answers (6 questions; question 4 is which code coverage shifts carry). B7 is live (PR #516). The repo is now `danewarnick-source/Provider-Interface` (use that name with `gh api`).
 
 ## The vision (Dane, Nov 13, 2026)
 - **One platform for Utah DSPD providers, built for the admin side first.** Staff screens exist to feed admins clean records.
