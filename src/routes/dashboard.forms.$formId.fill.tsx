@@ -18,7 +18,7 @@ import { FieldRenderer } from "@/components/forms/field-renderer";
 import { type FormField, isFieldVisible } from "@/lib/forms-utils";
 import { supabase } from "@/integrations/supabase/client";
 import { activeContacts, loadClientContacts, primaryContact, type ClientContact } from "@/lib/clients/contacts/contacts";
-import { legacyContactKey } from "@/lib/clients/legacy-fields";
+import { importContactKey } from "@/lib/clients/import-contact-keys";
 import { formatPersonName } from "@/lib/person-name";
 import { toast } from "sonner";
 
@@ -124,11 +124,11 @@ function seedAnswersFromClient(row: {
     out.physical_address = row.physical_address;
   }
   if (row.date_of_birth) out.date_of_birth = row.date_of_birth;
-  // Form field ids for contacts are the old flat keys (stored form templates use them).
+  // Form field ids for contacts are the extractor's flat keys (stored form templates use them).
   const seedContact = (role: "emergency" | "guardian") => {
     const c = primaryContact(contacts, role);
-    if (c?.name) out[legacyContactKey(role, "name")] = c.name;
-    if (c?.phone) out[legacyContactKey(role, "phone")] = c.phone;
+    if (c?.name) out[importContactKey(role, "name")] = c.name;
+    if (c?.phone) out[importContactKey(role, "phone")] = c.phone;
   };
   seedContact("emergency");
   if (row.is_own_guardian === true) out.guardian_status = "self";

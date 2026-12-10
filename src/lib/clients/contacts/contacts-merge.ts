@@ -3,13 +3,13 @@
 // already entered. Pure — the caller does the writes.
 
 import { CONTACT_ROLE_LABELS, type ClientContact } from "./contacts.ts";
-import type { BackfilledContact } from "../legacy-fields.ts";
+import type { ImportedContact } from "../import-contact-keys.ts";
 
 const PARTS = ["phone", "email", "address", "relationship", "company", "notes"] as const;
 type Part = (typeof PARTS)[number];
 
 export interface ContactMergePlan {
-  inserts: BackfilledContact[];
+  inserts: ImportedContact[];
   fills: Array<{ id: string; patch: Partial<Record<Part, string>> }>;
   /** A different value is already on file — flag for admin review, never overwrite. */
   conflicts: Array<{ field: string; existing: string; incoming: string }>;
@@ -23,11 +23,11 @@ function samePart(part: Part, a: string, b: string): boolean {
 }
 
 /** True when the import only knew the role (the name is the role's placeholder label). */
-function isPlaceholderName(c: BackfilledContact): boolean {
+function isPlaceholderName(c: ImportedContact): boolean {
   return norm(c.name) === norm(CONTACT_ROLE_LABELS[c.role]) || norm(c.name) === "provider";
 }
 
-function findMatch(existing: readonly ClientContact[], c: BackfilledContact): ClientContact | undefined {
+function findMatch(existing: readonly ClientContact[], c: ImportedContact): ClientContact | undefined {
   const sameRole = existing.filter((e) => e.role === c.role);
   if (isPlaceholderName(c)) return sameRole.find((e) => e.is_primary) ?? sameRole[0];
   return sameRole.find(
@@ -37,7 +37,7 @@ function findMatch(existing: readonly ClientContact[], c: BackfilledContact): Cl
 
 export function planContactMerge(
   existing: readonly ClientContact[],
-  incoming: readonly BackfilledContact[],
+  incoming: readonly ImportedContact[],
 ): ContactMergePlan {
   const plan: ContactMergePlan = { inserts: [], fills: [], conflicts: [] };
   const rolesWithContacts = new Set(existing.map((e) => e.role));

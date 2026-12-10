@@ -1,6 +1,12 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { appendGoalsToCurrentPlan, importPlanYear, insertPlan, newGoalTexts } from "./plans-write.ts";
+import {
+  appendGoalsToCurrentPlan,
+  importPlanYear,
+  insertPlan,
+  newGoalTexts,
+  planFromImport,
+} from "./plans-write.ts";
 
 type Row = Record<string, unknown>;
 
@@ -104,5 +110,41 @@ describe("importPlanYear", () => {
   it("adds nothing without plan dates or a label", async () => {
     const db = fakeDb({ client_plans: [] });
     assert.equal(await importPlanYear(db, { ...scope, plan_year: null, pcsp_expiration_date: null }), null);
+  });
+});
+
+describe("planFromImport", () => {
+  const TODAY = "2026-10-06";
+  it("reads a MM/DD/YYYY - MM/DD/YYYY plan year", () => {
+    assert.deepEqual(
+      planFromImport({ plan_year: "11/1/2025 - 10/31/2026", pcsp_expiration_date: null }, TODAY),
+      {
+        start_date: "2025-11-01",
+        end_date: "2026-10-31",
+        status: "current",
+        label: "11/1/2025 - 10/31/2026",
+      },
+    );
+  });
+  it("falls back to the PCSP end date (start = a year before)", () => {
+    assert.deepEqual(
+      planFromImport({ plan_year: "2025-2026", pcsp_expiration_date: "2026-09-30" }, TODAY),
+      { start_date: "2025-10-01", end_date: "2026-09-30", status: "ended", label: "2025-2026" },
+    );
+  });
+  it("a bare year label stays undated and current", () => {
+    const bare = planFromImport({ plan_year: " 2026-2027 ", pcsp_expiration_date: null }, TODAY);
+    assert.deepEqual(bare, {
+      start_date: null,
+      end_date: null,
+      status: "current",
+      label: "2026-2027",
+    });
+    const none = planFromImport({ plan_year: null, pcsp_expiration_date: null }, TODAY);
+    assert.equal(none.label, null);
+  });
+  it("a plan starting later is upcoming", () => {
+    const later = { plan_year: "01/01/2027 - 12/31/2027", pcsp_expiration_date: null };
+    assert.equal(planFromImport(later, TODAY).status, "upcoming");
   });
 });

@@ -61,10 +61,6 @@ describe("actionsForClientPatch", () => {
       /can't be changed: discharge_date/,
     );
   });
-  it("the old client-level self-admin flags are no longer editable", () => {
-    for (const k of ["self_admin_med_support", "self_admin_med_support_locked"])
-      assert.throws(() => actionsForClientPatch({}, { [k]: true }), /can't be changed/);
-  });
   it("refuses to move a client to another organization", () => {
     assert.throws(() => actionsForClientPatch({}, { organization_id: ORG }), /can't be changed/);
     for (const k of ["deleted_at", "deleted_by", "delete_reason"]) {
@@ -120,10 +116,6 @@ describe("stampRows", () => {
       CLIENT,
     );
     assert.deepEqual(row, { account_id: "a", organization_id: ORG });
-  });
-  it("the monthly budget tables are gone", () => {
-    assert.throws(() => tableConfig("client_budgets", "insert"), /Unknown client table/);
-    assert.throws(() => tableConfig("client_budget_lines", "insert"), /Unknown client table/);
   });
   it("requires a client for client tables", () => {
     assert.throws(

@@ -7,15 +7,6 @@ import { denverWallToIso, denverYmdFromInstant } from "../denver-date.ts";
 export type HowTaken = "self" | "assist" | "nurse";
 export const HOW_TAKEN_VALUES: readonly HowTaken[] = ["self", "assist", "nurse"];
 
-/** Legacy client_medications.support_level values (kept in sync until M6). */
-export type SupportLevel =
-  | "self"
-  | "staff_observed"
-  | "staff_administered"
-  | "lpn"
-  | "rn"
-  | "delegated";
-
 /** The medication fields the rules read (client_medications column names). */
 export interface MedicationFields {
   medication_name?: string | null;
@@ -168,6 +159,7 @@ export function howTakenLabel(how: HowTaken | string | null | undefined): string
   }
 }
 
+/** An imported support level ("staff_observed", "lpn", …) → how they take it. */
 export function howTakenFromSupportLevel(level: string | null | undefined): HowTaken | null {
   switch (level) {
     case "self":
@@ -182,16 +174,6 @@ export function howTakenFromSupportLevel(level: string | null | undefined): HowT
     default:
       return null;
   }
-}
-
-/** support_level to write for main until M6; keeps the current one when it already matches. */
-export function supportLevelForHowTaken(
-  how: HowTaken | null | undefined,
-  current?: string | null,
-): SupportLevel | null {
-  if (!how) return null;
-  if (current && howTakenFromSupportLevel(current) === how) return current as SupportLevel;
-  return how === "self" ? "staff_observed" : how === "assist" ? "staff_administered" : "rn";
 }
 
 export interface PrnCheckInput {

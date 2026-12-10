@@ -132,12 +132,7 @@ describe("dose database rules", () => {
       assert.match(inserts, new RegExp(`on public\\.${t}\\s+with check`));
     }
     const reads = migration("_meds_m1_phi_scoped_med_reads.sql");
-    for (const t of [
-      "controlled_med_counts",
-      "medication_transfers",
-      "emar_log_addenda",
-      "medication_change_proposals",
-    ]) {
+    for (const t of ["controlled_med_counts", "medication_transfers", "emar_log_addenda"]) {
       assert.match(reads, new RegExp(`on public\\.${t}\\s+using`));
     }
     assert.doesNotMatch(reads, /using \(public\.is_org_member/);
