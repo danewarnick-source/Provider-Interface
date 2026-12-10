@@ -160,6 +160,7 @@ import { Route as DashboardHubKnowledgeRouteImport } from './routes/dashboard.hu
 import { Route as DashboardSchedulerNeedsRouteImport } from './routes/dashboard.scheduler_.needs'
 import { Route as DashboardSchedulerRotationsRouteImport } from './routes/dashboard.scheduler_.rotations'
 import { Route as DashboardSchedulerSettingsRouteImport } from './routes/dashboard.scheduler_.settings'
+import { Route as DashboardSchedulerTimeRouteImport } from './routes/dashboard.scheduler_.time'
 import { Route as DashboardSettingsAutomationRulesRouteImport } from './routes/dashboard.settings.automation-rules'
 import { Route as DashboardSettingsBankMappingRouteImport } from './routes/dashboard.settings.bank-mapping'
 import { Route as DashboardSettingsComplianceSetupRouteImport } from './routes/dashboard.settings.compliance-setup'
@@ -1004,6 +1005,11 @@ const DashboardSchedulerSettingsRoute =
     path: '/scheduler/settings',
     getParentRoute: () => DashboardRoute,
   } as any)
+const DashboardSchedulerTimeRoute = DashboardSchedulerTimeRouteImport.update({
+  id: '/scheduler_/time',
+  path: '/scheduler/time',
+  getParentRoute: () => DashboardRoute,
+} as any)
 const DashboardSettingsAutomationRulesRoute =
   DashboardSettingsAutomationRulesRouteImport.update({
     id: '/automation-rules',
@@ -1384,6 +1390,7 @@ export interface FileRoutesByFullPath {
   '/dashboard/scheduler/needs': typeof DashboardSchedulerNeedsRoute
   '/dashboard/scheduler/rotations': typeof DashboardSchedulerRotationsRoute
   '/dashboard/scheduler/settings': typeof DashboardSchedulerSettingsRoute
+  '/dashboard/scheduler/time': typeof DashboardSchedulerTimeRoute
   '/dashboard/settings/automation-rules': typeof DashboardSettingsAutomationRulesRoute
   '/dashboard/settings/bank-mapping': typeof DashboardSettingsBankMappingRoute
   '/dashboard/settings/compliance-setup': typeof DashboardSettingsComplianceSetupRoute
@@ -1569,6 +1576,7 @@ export interface FileRoutesByTo {
   '/dashboard/scheduler/needs': typeof DashboardSchedulerNeedsRoute
   '/dashboard/scheduler/rotations': typeof DashboardSchedulerRotationsRoute
   '/dashboard/scheduler/settings': typeof DashboardSchedulerSettingsRoute
+  '/dashboard/scheduler/time': typeof DashboardSchedulerTimeRoute
   '/dashboard/settings/automation-rules': typeof DashboardSettingsAutomationRulesRoute
   '/dashboard/settings/bank-mapping': typeof DashboardSettingsBankMappingRoute
   '/dashboard/settings/compliance-setup': typeof DashboardSettingsComplianceSetupRoute
@@ -1763,6 +1771,7 @@ export interface FileRoutesById {
   '/dashboard/scheduler_/needs': typeof DashboardSchedulerNeedsRoute
   '/dashboard/scheduler_/rotations': typeof DashboardSchedulerRotationsRoute
   '/dashboard/scheduler_/settings': typeof DashboardSchedulerSettingsRoute
+  '/dashboard/scheduler_/time': typeof DashboardSchedulerTimeRoute
   '/dashboard/settings/automation-rules': typeof DashboardSettingsAutomationRulesRoute
   '/dashboard/settings/bank-mapping': typeof DashboardSettingsBankMappingRoute
   '/dashboard/settings/compliance-setup': typeof DashboardSettingsComplianceSetupRoute
@@ -1958,6 +1967,7 @@ export interface FileRouteTypes {
     | '/dashboard/scheduler/needs'
     | '/dashboard/scheduler/rotations'
     | '/dashboard/scheduler/settings'
+    | '/dashboard/scheduler/time'
     | '/dashboard/settings/automation-rules'
     | '/dashboard/settings/bank-mapping'
     | '/dashboard/settings/compliance-setup'
@@ -2143,6 +2153,7 @@ export interface FileRouteTypes {
     | '/dashboard/scheduler/needs'
     | '/dashboard/scheduler/rotations'
     | '/dashboard/scheduler/settings'
+    | '/dashboard/scheduler/time'
     | '/dashboard/settings/automation-rules'
     | '/dashboard/settings/bank-mapping'
     | '/dashboard/settings/compliance-setup'
@@ -2336,6 +2347,7 @@ export interface FileRouteTypes {
     | '/dashboard/scheduler_/needs'
     | '/dashboard/scheduler_/rotations'
     | '/dashboard/scheduler_/settings'
+    | '/dashboard/scheduler_/time'
     | '/dashboard/settings/automation-rules'
     | '/dashboard/settings/bank-mapping'
     | '/dashboard/settings/compliance-setup'
@@ -3489,6 +3501,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof DashboardSchedulerSettingsRouteImport
       parentRoute: typeof DashboardRoute
     }
+    '/dashboard/scheduler_/time': {
+      id: '/dashboard/scheduler_/time'
+      path: '/scheduler/time'
+      fullPath: '/dashboard/scheduler/time'
+      preLoaderRoute: typeof DashboardSchedulerTimeRouteImport
+      parentRoute: typeof DashboardRoute
+    }
     '/dashboard/settings/automation-rules': {
       id: '/dashboard/settings/automation-rules'
       path: '/automation-rules'
@@ -4093,6 +4112,7 @@ interface DashboardRouteChildren {
   DashboardSchedulerNeedsRoute: typeof DashboardSchedulerNeedsRoute
   DashboardSchedulerRotationsRoute: typeof DashboardSchedulerRotationsRoute
   DashboardSchedulerSettingsRoute: typeof DashboardSchedulerSettingsRoute
+  DashboardSchedulerTimeRoute: typeof DashboardSchedulerTimeRoute
   DashboardShiftShiftIdRoute: typeof DashboardShiftShiftIdRoute
   DashboardTeamMembersStaffIdRoute: typeof DashboardTeamMembersStaffIdRoute
   DashboardWorkspaceClientIdRoute: typeof DashboardWorkspaceClientIdRoute
@@ -4176,6 +4196,7 @@ const DashboardRouteChildren: DashboardRouteChildren = {
   DashboardSchedulerNeedsRoute: DashboardSchedulerNeedsRoute,
   DashboardSchedulerRotationsRoute: DashboardSchedulerRotationsRoute,
   DashboardSchedulerSettingsRoute: DashboardSchedulerSettingsRoute,
+  DashboardSchedulerTimeRoute: DashboardSchedulerTimeRoute,
   DashboardShiftShiftIdRoute: DashboardShiftShiftIdRoute,
   DashboardTeamMembersStaffIdRoute: DashboardTeamMembersStaffIdRoute,
   DashboardWorkspaceClientIdRoute: DashboardWorkspaceClientIdRoute,

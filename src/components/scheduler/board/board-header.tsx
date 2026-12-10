@@ -3,7 +3,7 @@
 // (B4). The count is the week's unsent changes to published shifts plus its
 // drafts (publish-plan.ts); "Published ✓" when there's nothing new. Both
 // buttons open their dialog (publish-dialog.tsx, copy-week-dialog.tsx).
-// Rotations and Scheduling settings link to their pages.
+// Rotations, Time (B9) and Scheduling settings link to their pages.
 import { Link } from "@tanstack/react-router";
 import { ChevronLeft, ChevronRight, Copy, Plus, Send } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -98,6 +98,13 @@ export function BoardHeader({
             className="inline-flex min-h-11 items-center rounded-md border border-[var(--hive-border)] px-3.5 text-[13px] font-semibold text-[var(--hive-text)]"
           >
             Rotations
+          </Link>
+          <Link
+            to="/dashboard/scheduler/time"
+            search={{ week }}
+            className="inline-flex min-h-11 items-center rounded-md border border-[var(--hive-border)] px-3.5 text-[13px] font-semibold text-[var(--hive-text)]"
+          >
+            Time
           </Link>
           <SchedulingSettingsLink />
           {b.canEdit && (

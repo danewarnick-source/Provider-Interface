@@ -1,9 +1,10 @@
-// Shared save paths for evv_timesheets record edits — used by BOTH the full
-// record detail view (record-detail-sheet.tsx) and inline quick-edit cells
-// in the records table (records-tab.tsx), so every edit surface writes the
-// exact same audit trail (edit_audit_history_log / edited_by_admin_name /
-// edited_at, or manager_note_by_name / manager_note_at). Do not duplicate
-// this logic in a second save path — call these functions instead.
+// Shared save paths for evv_timesheets record edits other than punch times —
+// used by the record detail view (record-detail-sheet.tsx), the review
+// actions (records-review-actions.tsx) and the manager-note cell
+// (records-tab.tsx), so every edit surface writes the same audit trail
+// (edit_audit_history_log / edited_by_admin_name / edited_at, or
+// manager_note_by_name / manager_note_at). Punch times are never edited
+// here: an admin's time fix is fixPunch (lib/scheduler/time.functions.ts).
 import { supabase } from "@/integrations/supabase/client";
 
 export type AuditEntry = {
@@ -20,37 +21,10 @@ export type AuditableRow = {
   [key: string]: unknown;
 };
 
-export function toLocalInput(iso: string | null): string {
-  if (!iso) return "";
-  const d = new Date(iso);
-  if (!Number.isFinite(d.getTime())) return "";
-  const pad = (n: number) => (n < 10 ? `0${n}` : String(n));
-  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
-}
-
 export function fromLocalInput(v: string): string | null {
   if (!v) return null;
   const d = new Date(v);
   return Number.isFinite(d.getTime()) ? d.toISOString() : null;
-}
-
-// clock_in_timestamp/clock_out_timestamp round-trip through a minute-precision
-// <input type="datetime-local"> in the inline editor, so the original value
-// (which usually carries real seconds/ms) never equals the round-tripped
-// value even when the user didn't touch it. Compare these fields at minute
-// precision so an unedited round-trip isn't reported as a change.
-const MINUTE_PRECISION_FIELDS = new Set(["clock_in_timestamp", "clock_out_timestamp"]);
-
-function toComparableValue(field: string, v: unknown): string {
-  if (v == null || v === "") return "";
-  if (MINUTE_PRECISION_FIELDS.has(field)) {
-    const d = new Date(String(v));
-    if (Number.isFinite(d.getTime())) {
-      d.setSeconds(0, 0);
-      return d.toISOString();
-    }
-  }
-  return String(v);
 }
 
 export function diffVal(field: string, v: unknown): string {
@@ -77,9 +51,7 @@ export async function saveRecordFields(params: {
   const audit: AuditEntry[] = [];
   for (const [field, newV] of Object.entries(updates)) {
     const oldV = row[field];
-    const a = toComparableValue(field, oldV);
-    const b = toComparableValue(field, newV);
-    if (a !== b) {
+    if (String(oldV ?? "") !== String(newV ?? "")) {
       audit.push({
         timestamp: nowIso,
         admin: adminName,

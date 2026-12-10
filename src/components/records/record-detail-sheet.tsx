@@ -1,11 +1,10 @@
 // Full-field record detail/edit view for Documentation > Records.
-// Opened by clicking any row in the results table. Every field on the
-// evv_timesheets row is editable here (not just the narrow rounded-time /
-// service-code / GPS-lat-lng set the old Compliance Desk override dialog
-// exposed). Edits are diffed field-by-field into edit_audit_history_log and
-// stamp is_edited_by_admin / edited_by / edited_by_admin_name / edited_at —
-// the same audit columns dashboard.compliance-desk.tsx's EditShiftDialog
-// already writes, so both surfaces feed one shared history.
+// Opened by clicking any row in the results table. The punch times are never
+// edited here: "Fix this punch" (FixPunchForm, Scheduler › Time's fixPunch)
+// saves an approved correction with a required reason, and the original
+// clock-in/out, raw and rounded times stay as punched. The other fields are
+// diffed field-by-field into edit_audit_history_log and stamp
+// is_edited_by_admin / edited_by / edited_by_admin_name / edited_at.
 //
 // The manager/admin note (manager_note_text / manager_note_by /
 // manager_note_by_name / manager_note_at) is a SEPARATE field from the
@@ -29,13 +28,13 @@ import {
   Sheet, SheetContent, SheetHeader, SheetTitle, SheetDescription, SheetFooter,
 } from "@/components/ui/sheet";
 import { EVV_SERVICE_CODES, isEvvLockedCode } from "@/lib/evv-codes";
-import { roundToQuarterHourISO } from "@/lib/time-rounding";
 import { toast } from "sonner";
 import {
   saveRecordFields, saveManagerNote as saveManagerNoteFields,
-  toLocalInput, fromLocalInput,
   type AuditEntry,
 } from "@/lib/records-edit";
+import { FixPunchForm } from "@/components/scheduler/time/fix-punch-form";
+import { historyLines, fmtStamp } from "@/lib/scheduler/time-punches";
 
 export type { AuditEntry };
 
@@ -90,12 +89,7 @@ export function RecordDetailSheet({
   const { user } = useAuth();
 
   const [svc, setSvc] = useState("");
-  const [clockIn, setClockIn] = useState("");
-  const [clockOut, setClockOut] = useState("");
-  const [roundedIn, setRoundedIn] = useState("");
-  const [roundedOut, setRoundedOut] = useState("");
-  const [correctedIn, setCorrectedIn] = useState("");
-  const [correctedOut, setCorrectedOut] = useState("");
+  const [fixing, setFixing] = useState(false);
   const [status, setStatus] = useState("");
   const [reviewStatus, setReviewStatus] = useState("");
   const [incidentFlag, setIncidentFlag] = useState(false);
@@ -112,24 +106,10 @@ export function RecordDetailSheet({
 
   const [managerNote, setManagerNote] = useState("");
 
-  // When the admin edits the raw punch times but leaves the rounded (billing)
-  // times alone, the rounded columns must follow the new punch — otherwise the
-  // Records Duration column (and billing/exports, which use the same
-  // precedence) keeps reading the ORIGINAL punch and never changes.
-  // An explicit edit to a rounded field wins and disables the recompute.
-  const [roundedTouched, setRoundedTouched] = useState(false);
-
   useEffect(() => {
     if (!row) return;
     setSvc(row.service_type_code);
-    setClockIn(toLocalInput(row.clock_in_timestamp));
-    setClockOut(toLocalInput(row.clock_out_timestamp));
-    setRoundedIn(toLocalInput(row.rounded_clock_in));
-    setRoundedOut(toLocalInput(row.rounded_clock_out));
-    setRoundedTouched(false);
-
-    setCorrectedIn(toLocalInput(row.corrected_clock_in));
-    setCorrectedOut(toLocalInput(row.corrected_clock_out));
+    setFixing(false);
     setStatus(row.status ?? "Active");
     setReviewStatus(row.review_status ?? "clean");
     setIncidentFlag(!!row.incident_flag);
@@ -151,41 +131,14 @@ export function RecordDetailSheet({
       if (!row) return;
       const adminName = (user?.user_metadata?.full_name as string | undefined) ?? user?.email ?? "Administrator";
 
-      const newClockIn = fromLocalInput(clockIn) ?? row.clock_in_timestamp;
-      const newClockOut = fromLocalInput(clockOut);
-      // Keep the rounded (billing) times in step with the raw punch unless the
-      // admin hand-entered them. Raw timestamps are stored exactly as typed —
-      // only the derived rounded columns are recomputed.
-      const punchChanged =
-        newClockIn !== row.clock_in_timestamp ||
-        (newClockOut ?? null) !== (row.clock_out_timestamp ?? null);
-      const autoRound = punchChanged && !roundedTouched;
-      const newRoundedIn = autoRound
-        ? roundToQuarterHourISO(newClockIn)
-        : fromLocalInput(roundedIn);
-      const newRoundedOut = autoRound
-        ? (newClockOut ? roundToQuarterHourISO(newClockOut) : null)
-        : fromLocalInput(roundedOut);
-
-      const newCorrectedIn = punchChanged ? newClockIn : fromLocalInput(correctedIn);
-      const newCorrectedOut = punchChanged ? newClockOut : fromLocalInput(correctedOut);
       const newGoals = goals.split(",").map((g) => g.trim()).filter(Boolean);
 
       const result = await saveRecordFields({
         row,
         updates: {
           service_type_code: svc,
-          clock_in_timestamp: newClockIn,
-          clock_out_timestamp: newClockOut,
-          rounded_clock_in: newRoundedIn,
-          rounded_clock_out: newRoundedOut,
-          corrected_clock_in: newCorrectedIn,
-          corrected_clock_out: newCorrectedOut,
           status,
-          // An admin hand-editing the punch times IS the approval — otherwise
-          // the row stays "clean" and the Duration column keeps showing the
-          // pre-edit times.
-          review_status: punchChanged ? "approved" : reviewStatus,
+          review_status: reviewStatus,
           incident_flag: incidentFlag,
           is_out_of_bounds: outOfBounds,
           outside_geofence_reason: geofenceReason || null,
@@ -205,8 +158,6 @@ export function RecordDetailSheet({
         toast.info("No changes to save.");
         return "no_changes";
       }
-      // Keep the open sheet's dropdown in step with what was written.
-      if (punchChanged) setReviewStatus("approved");
       return "saved";
     },
     onSuccess: (result) => {
@@ -237,7 +188,7 @@ export function RecordDetailSheet({
   });
 
   if (!row) return null;
-  const history = row.edit_audit_history_log ?? [];
+  const history = historyLines(row.edit_audit_history_log, () => "A team member");
   const isManualEntry = row.shift_entry_type === "Manual_Entry";
 
   return (
@@ -253,7 +204,7 @@ export function RecordDetailSheet({
             )}
           </SheetTitle>
           <SheetDescription>
-            Every field here is editable. Saving logs your name and the exact time to this record's audit trail.
+            Fix this punch saves a correction with your reason; the original punch stays on record. Saving the other fields logs your name and the time to this record's audit trail.
           </SheetDescription>
         </SheetHeader>
 
@@ -280,33 +231,33 @@ export function RecordDetailSheet({
             <div className="sm:col-span-2 flex items-start gap-2 rounded-md border border-orange-300 bg-orange-50 px-3 py-2 text-xs text-orange-900 dark:border-orange-600 dark:bg-orange-950/40 dark:text-orange-200">
               <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0 text-orange-500" />
               <span>
-                <span className="font-semibold">EVV record ({svc}).</span> Editing clock in/out times here updates PI's records but does <span className="font-semibold">not</span> amend data already transmitted to UEVV. The state's EVV record will continue to reflect the original GPS-captured times. Contact DHHS if the transmitted record needs correction.
+                <span className="font-semibold">EVV record ({svc}).</span> A punch fix updates PI's records but does <span className="font-semibold">not</span> amend data already transmitted to UEVV. The state's EVV record will continue to reflect the original GPS-captured times. Contact DHHS if the transmitted record needs correction.
               </span>
             </div>
           )}
-          <div>
-            <Label>Clock in (raw)</Label>
-            <Input type="datetime-local" value={clockIn} onChange={(e) => setClockIn(e.target.value)} />
-          </div>
-          <div>
-            <Label>Clock out (raw)</Label>
-            <Input type="datetime-local" value={clockOut} onChange={(e) => setClockOut(e.target.value)} />
-          </div>
-          <div>
-            <Label>Rounded clock in</Label>
-            <Input type="datetime-local" value={roundedIn} onChange={(e) => { setRoundedTouched(true); setRoundedIn(e.target.value); }} />
-          </div>
-          <div>
-            <Label>Rounded clock out</Label>
-            <Input type="datetime-local" value={roundedOut} onChange={(e) => { setRoundedTouched(true); setRoundedOut(e.target.value); }} />
-          </div>
-          <div>
-            <Label>Corrected clock in</Label>
-            <Input type="datetime-local" value={correctedIn} onChange={(e) => setCorrectedIn(e.target.value)} />
-          </div>
-          <div>
-            <Label>Corrected clock out</Label>
-            <Input type="datetime-local" value={correctedOut} onChange={(e) => setCorrectedOut(e.target.value)} />
+          <div className="sm:col-span-2 space-y-2 rounded-md border border-border p-3">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="text-sm">
+                <div>
+                  <span className="font-semibold">Punch:</span> {fmtStamp(row.clock_in_timestamp)} –{" "}
+                  {row.clock_out_timestamp ? fmtStamp(row.clock_out_timestamp) : "no clock-out"}
+                </div>
+                {(row.corrected_clock_in || row.corrected_clock_out) && (
+                  <div className="text-xs text-muted-foreground">
+                    Fix ({row.review_status ?? "clean"}): {row.corrected_clock_in ? fmtStamp(row.corrected_clock_in) : "—"} –{" "}
+                    {row.corrected_clock_out ? fmtStamp(row.corrected_clock_out) : "—"}
+                  </div>
+                )}
+              </div>
+              {!fixing && organizationId && (
+                <Button type="button" variant="outline" size="sm" onClick={() => setFixing(true)}>
+                  Fix this punch
+                </Button>
+              )}
+            </div>
+            {fixing && organizationId && (
+              <FixPunchForm orgId={organizationId} punch={row} compact onDone={() => setFixing(false)} />
+            )}
           </div>
           <div>
             <Label>Status</Label>
@@ -377,8 +328,8 @@ export function RecordDetailSheet({
             </div>
             <ul className="max-h-32 space-y-1 overflow-auto">
               {history.slice().reverse().map((h, i) => (
-                <li key={i} className="font-mono text-[11px] text-amber-950 dark:text-amber-100">
-                  {new Date(h.timestamp).toLocaleString()} · {h.admin} · {h.field_changed}: {h.old_value} → {h.new_value}
+                <li key={i} className="text-[11px] text-amber-950 dark:text-amber-100">
+                  {h.at ? `${fmtStamp(h.at)} · ` : ""}{h.text}
                 </li>
               ))}
             </ul>

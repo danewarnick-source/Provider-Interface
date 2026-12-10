@@ -4,7 +4,8 @@
 // engine on a swap) or an action that takes one (Didn't happen, Ask for more
 // detail) opens the reason dialog and runs again with what was typed. Host
 // away rows (B7b) add coverage shifts, record "staying elsewhere" or cancel
-// coverage outside changed dates.
+// coverage outside changed dates. Scheduler › Time (B9) uses the punch-fix
+// pair (approveFix, moreDetail) too.
 import { useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
@@ -61,7 +62,7 @@ export function useNeedsActions(orgId: string) {
       toastRuleWarnings(r as { warnings?: string[] });
       void qc.invalidateQueries({ queryKey: ["needs-you"] });
       void qc.invalidateQueries({ queryKey: ["scheduler-board"] });
-      void qc.invalidateQueries({ queryKey: ["records-needs-review"] });
+      void qc.invalidateQueries({ queryKey: ["scheduler-time"] });
       return true;
     } catch (e) {
       toast.error(errText(e));

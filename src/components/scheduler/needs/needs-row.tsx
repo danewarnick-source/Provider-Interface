@@ -3,15 +3,19 @@
 // board's, opened through the board context the page provides; the other
 // buttons are useNeedsActions; a coverage gap opens the board's gap dialog
 // (B7); a host away row adds coverage shifts, records that the residents stay
-// elsewhere, finds staff or cancels coverage no longer needed (B7b); the escalation line and Start / Stop
-// escalation are EscalationControls. A button the viewer can't use is
+// elsewhere, finds staff or cancels coverage no longer needed (B7b); a missed
+// visit's "They worked it: add the punch" opens Add a punch on that shift
+// (B9; the row clears once the punch exists); the escalation line and Start /
+// Stop escalation are EscalationControls. A button the viewer can't use is
 // disabled and says why underneath.
 import { useState } from "react";
 import { useNavigate } from "@tanstack/react-router";
+import { useAccess } from "@/hooks/use-access";
 import { NEED_TAG, type NeedItem } from "@/lib/scheduler/needs-items";
 import { firstName, useBoard } from "@/components/scheduler/board/board-context";
 import { newDraft } from "@/components/scheduler/board/add-draft";
 import { onCalendar } from "@/lib/scheduler/coverage";
+import { AddPunchDialog } from "@/components/scheduler/time/add-punch-dialog";
 import { EscalationControls } from "./escalation-controls";
 import { Actions, Row, TAG_COLOR, type Act } from "./needs-row-parts";
 import type { NeedsActions } from "./use-needs-actions";
@@ -23,6 +27,8 @@ export function NeedsRow({ item: i, act }: { item: NeedItem; act: NeedsActions }
   const b = useBoard();
   const nav = useNavigate();
   const [phone, setPhone] = useState(false);
+  const [adding, setAdding] = useState(false);
+  const canPunch = useAccess().canCategory("timesheets", "edit");
   const loaded = !!i.shiftId && b.shifts.some((s) => s.id === i.shiftId);
   const shift = b.shifts.find((s) => s.id === i.shiftId);
   const edit = b.canEdit ? null : "Needs Scheduling edit access.";
@@ -48,6 +54,15 @@ export function NeedsRow({ item: i, act }: { item: NeedItem; act: NeedsActions }
     ],
     late: [call, find("Find cover"), askPunch],
     missed: [
+      {
+        label: "They worked it: add the punch",
+        onClick: () => setAdding(true),
+        off: !canPunch
+          ? "Adding a punch needs Timesheets edit access."
+          : loaded
+            ? null
+            : "Open it from the board for that week.",
+      },
       call,
       askPunch,
       { label: "Didn't happen", onClick: () => act.didntHappen(i.key, i.shiftId!), off: edit },
@@ -174,6 +189,11 @@ export function NeedsRow({ item: i, act }: { item: NeedItem; act: NeedsActions }
     >
       <Actions acts={acts[i.kind]} busy={act.busy === i.key} />
       <EscalationControls item={i} act={act} canEdit={b.canEdit} />
+      {adding && (
+        <div onClick={(e) => e.stopPropagation()}>
+          <AddPunchDialog shiftId={i.shiftId} onClose={() => setAdding(false)} />
+        </div>
+      )}
       {phone && (
         <p className="select-all text-sm font-semibold" onClick={(e) => e.stopPropagation()}>
           {i.phone ?? `No phone on file for ${who}.`}

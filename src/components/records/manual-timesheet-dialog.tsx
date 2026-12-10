@@ -1,12 +1,13 @@
 // Manual timesheet entry — for a missed clock-in/out or similar, either an
 // admin logging one on behalf of a staff member (Documentation > Records) or
-// a staff member logging one for themselves (My time corrections). The
-// resulting evv_timesheets row is a real record but is stamped
-// shift_entry_type: "Manual_Entry" so it's never confused with a normal EVV
-// GPS punch, and carries the same editor/timestamp tracking as an admin edit
-// (edited_by / edited_by_admin_name / edited_at / is_edited_by_admin).
+// a staff member logging one for themselves (My time corrections). An
+// admin's entry is Scheduler › Time's addPunch (time.functions.ts: approved,
+// marked Manual, the shared rules run); a staff member's own is inserted here.
+// Either way the row is stamped shift_entry_type: "Manual_Entry" so it's never
+// confused with a normal EVV GPS punch.
 import { useEffect, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useServerFn } from "@tanstack/react-start";
 import { Loader2, PlusCircle } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/use-auth";
@@ -22,6 +23,8 @@ import {
 } from "@/components/ui/select";
 import { EVV_SERVICE_CODES, padMemberId } from "@/lib/evv-codes";
 import { toast } from "sonner";
+import { addPunch } from "@/lib/scheduler/time.functions";
+import { toastRuleWarnings } from "@/components/scheduler/shared/rule-warnings";
 
 type StaffOption = { value: string; label: string };
 
@@ -45,6 +48,7 @@ export function ManualTimesheetDialog({
   const [clockIn, setClockIn] = useState("");
   const [clockOut, setClockOut] = useState("");
   const [reason, setReason] = useState("");
+  const addAsAdmin = useServerFn(addPunch);
 
   useEffect(() => {
     if (mode === "staff") setStaffId(currentStaffId ?? "");
@@ -82,6 +86,21 @@ export function ManualTimesheetDialog({
         throw new Error("Clock-out must be after clock-in.");
       }
       if (!reason.trim()) throw new Error("Explain why this entry is being added manually (e.g. missed clock-out).");
+      if (mode === "admin") {
+        const r = await addAsAdmin({
+          data: {
+            organization_id: organizationId,
+            staff_id: staffId,
+            client_id: clientId,
+            service_code: svc,
+            clock_in: inIso,
+            clock_out: outIso,
+            reason: reason.trim(),
+          },
+        });
+        toastRuleWarnings(r);
+        return;
+      }
 
       const actorName = (user?.user_metadata?.full_name as string | undefined) ?? user?.email ?? "Staff member";
       const nowIso = new Date().toISOString();
@@ -94,10 +113,7 @@ export function ManualTimesheetDialog({
         .single();
       const client = (clientsQ.data ?? []).find((c) => c.id === clientId);
 
-      const staffLabel = mode === "admin" ? (staffOptions ?? []).find((s) => s.value === staffId)?.label ?? staffId : actorName;
-      const creationNote = mode === "admin"
-        ? `Manual timesheet entry created by ${actorName} on behalf of ${staffLabel}. Reason: ${reason.trim()}`
-        : `Manual timesheet entry created by ${actorName} for a missed punch. Reason: ${reason.trim()}`;
+      const creationNote = `Manual timesheet entry created by ${actorName} for a missed punch. Reason: ${reason.trim()}`;
 
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
       const { error } = await (supabase.from("evv_timesheets") as any).insert({
@@ -120,7 +136,7 @@ export function ManualTimesheetDialog({
         shift_entry_type: "Manual_Entry",
         status: "Approved",
         shift_note_text: reason.trim(),
-        is_edited_by_admin: mode === "admin",
+        is_edited_by_admin: false,
         edited_by: user?.id ?? null,
         edited_by_admin_name: actorName,
         edited_at: nowIso,

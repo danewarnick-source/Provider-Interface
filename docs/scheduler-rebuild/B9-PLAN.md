@@ -1,6 +1,6 @@
 # B9 plan: Time
 
-Status: **approved Dec 10, 2026, yes to all 4.** Spec: `docs/demos/scheduler.html` › Time (`vTime`). Step text: PART-B.md › B9.
+Status: **approved Dec 10, 2026, yes to all 4. Built Dec 10 (PROGRESS.md › B9).** Spec: `docs/demos/scheduler.html` › Time (`vTime`). Step text: PART-B.md › B9.
 
 ## 1. Job
 The scheduler sees the week's punches, approves punch fixes without chasing anyone, and never loses the original time.

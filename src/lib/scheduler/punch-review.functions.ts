@@ -1,6 +1,6 @@
 // The one punch-fix decision (a staff member's time correction on
 // evv_timesheets, review_status 'needs_review'), used by Needs you and by
-// Documentation › Records (time-correction-review-section.tsx). Approve makes
+// Scheduler › Time (B9), through useNeedsActions. Approve makes
 // the corrected times the ones that bill (effectiveBillingTimes); "Ask for
 // more detail" returns it with a note the staff member sees and can resubmit.
 // Needs Timesheets edit; writes through the caller's own login (RLS applies).
