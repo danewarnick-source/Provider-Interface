@@ -1,6 +1,6 @@
 # B7b plan: host away → coverage
 
-Status: **waiting for Dane's answers and approval** (Dec 10, 2026). Spec: `docs/demos/scheduler.html` (v2, approved Nov 13): Needs you › "Host away", Clients view › "Host away…" and the red "Host away · no coverage" cells. Decision (Nov 13): a host home's host is never scheduled; the scheduler covers only agency staff visits and **host-away coverage**.
+Status: **approved, building** (Dec 10, 2026). Dane: yes to questions 1–3, 5, 6; question 4 = **HHS**. Spec: `docs/demos/scheduler.html` (v2, approved Nov 13): Needs you › "Host away", Clients view › "Host away…" and the red "Host away · no coverage" cells. Decision (Nov 13): a host home's host is never scheduled; the scheduler covers only agency staff visits and **host-away coverage**.
 
 ## 1. Job
 When a host family is away, the admin records it once. The platform makes sure every resident of that home is either covered by agency staff or recorded as staying somewhere else, and keeps asking until one of those is true.
