@@ -3,7 +3,8 @@
 // shows its "no staff needed" blocks and red "No one 3p–7p ›" gap bars
 // (coverage.ts) that open the gap dialog.
 // Team members: an Open shifts row, then one row per person with an hours
-// meter, time off and a + that locks Add shift to them. Clients: client-rows.tsx.
+// meter, time off, grey "Unavailable · Every Tue" / "Off weekend" days from
+// their availability (B13) and a + that locks Add shift to them. Clients: client-rows.tsx.
 import type { ReactNode } from "react";
 import { Link } from "@tanstack/react-router";
 import {
@@ -22,6 +23,7 @@ import type { AddDraft, Board } from "./board-context";
 import { newDraft } from "./add-draft";
 import { CodeTag, Head, Meter } from "./board-ui";
 import type { OutlookRow } from "@/lib/scheduler/auth-outlook-load";
+import { availabilityChips } from "@/lib/scheduler/availability";
 import { DayCoverage, OffChip } from "./day-extras";
 import { clientRows } from "./client-rows";
 
@@ -93,6 +95,7 @@ function staffRows(b: Board, filter: FilterKey, live: BoardShift[]): BoardRow[] 
       const h = staffHours(mine, p.id);
       const over = h > b.data.otHours;
       const off = b.data.timeOff.filter((t) => t.staff_id === p.id);
+      const avail = b.data.availability.get(p.id);
       return {
         key: `staff:${p.id}`,
         head: (
@@ -107,16 +110,20 @@ function staffRows(b: Board, filter: FilterKey, live: BoardShift[]): BoardRow[] 
           </Head>
         ),
         shiftsOn: (d) => on(mine.filter(inPlace), d),
-        extrasOn: (d) =>
-          off
+        extrasOn: (d) => [
+          ...off
             .filter((t) => t.start_date <= d && d <= t.end_date)
             .map((t, i) => (
               <OffChip
-                key={i}
+                key={`off${i}`}
                 title={t.status === "approved" ? "Off" : "Off?"}
                 sub={t.status === "approved" ? "Time off approved" : "Request waiting"}
               />
             )),
+          ...(avail ? availabilityChips(avail, d) : []).map((c) => (
+            <OffChip key={c.title} title={c.title} sub={c.sub} />
+          )),
+        ],
         addAt: (d) => newDraft(b, { day: d, staffId: p.id, lock: true }),
         dropPatch: { staff_id: p.id },
       };

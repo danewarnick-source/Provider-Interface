@@ -318,3 +318,69 @@ test("needsSummary counts by kind", () => {
   );
   assert.equal(needsSummary(items), "2 open shifts");
 });
+
+test("a give-away shows with the part and the swap approver; Split only when part is given", () => {
+  const s = shift("s");
+  const part = buildNeeds(
+    input({
+      shifts: [s],
+      swaps: [
+        {
+          id: "g1",
+          shift_id: "s",
+          from_staff_id: "nora",
+          to_staff_id: null,
+          note: null,
+          kind: "give_away",
+          part_starts_at: "2026-11-19T18:00:00.000Z",
+          part_ends_at: s.ends_at,
+        },
+      ],
+    }),
+  ).find((n) => n.kind === "give_away");
+  assert.ok(part?.part);
+  assert.equal(part?.approve?.ok, true, "the lead of Maple House approves swaps by default");
+  assert.match(part?.why ?? "", /can't work 11a–3p and keeps 7a–11a/);
+  const whole = buildNeeds(
+    input({
+      shifts: [s],
+      viewer: { ...input().viewer, userId: "someone" },
+      swaps: [
+        {
+          id: "g2",
+          shift_id: "s",
+          from_staff_id: "nora",
+          to_staff_id: null,
+          note: null,
+          kind: "give_away",
+        },
+      ],
+    }),
+  ).find((n) => n.kind === "give_away");
+  assert.equal(whole?.part, false);
+  assert.match(whole?.why ?? "", /whole shift/);
+  assert.equal(whole?.approve?.ok, false);
+});
+
+test("a missed punch the team member added reads as one, waiting in Punch fix", () => {
+  const row = buildNeeds(
+    input({
+      punchFixes: [
+        {
+          id: "t1",
+          staff_id: "nora",
+          client_id: "c1",
+          service_type_code: "SLH",
+          clock_in_timestamp: "2026-11-16T15:00:00.000Z",
+          clock_out_timestamp: "2026-11-16T23:00:00.000Z",
+          corrected_clock_in: null,
+          corrected_clock_out: null,
+          edit_reason: "Forgot to clock in",
+          override_reason: null,
+          shift_entry_type: "Manual_Entry",
+        },
+      ],
+    }),
+  ).find((n) => n.kind === "punch_fix");
+  assert.equal(row?.why, "Added a missed punch, 8:00 AM–4:00 PM: “Forgot to clock in”");
+});

@@ -14,11 +14,18 @@ import { visibleHomes, type HomeListRow } from "@/lib/homes/home-setup";
 import { AddHomeDialog } from "./add-home-dialog";
 import { useHomeList, useHomesAccess } from "./use-homes";
 
-export function HomesList({ showArchived }: { showArchived: boolean }) {
+export function HomesList({
+  showArchived,
+  startAdding = false,
+}: {
+  showArchived: boolean;
+  /** Open Add home on arrival (the scheduler's empty board links here with ?add=true). */
+  startAdding?: boolean;
+}) {
   const access = useHomesAccess();
   const q = useHomeList(access.orgId, access.canView);
   const navigate = useNavigate();
-  const [adding, setAdding] = useState(false);
+  const [adding, setAdding] = useState(startAdding);
 
   if (access.isLoading || !access.orgId) {
     return <p className="text-sm text-muted-foreground">Loading homes…</p>;
@@ -86,7 +93,9 @@ export function HomesList({ showArchived }: { showArchived: boolean }) {
           ))}
         </ul>
       )}
-      {adding ? <AddHomeDialog orgId={access.orgId} onClose={() => setAdding(false)} /> : null}
+      {adding && access.canEdit ? (
+        <AddHomeDialog orgId={access.orgId} onClose={() => setAdding(false)} />
+      ) : null}
     </SectionCard>
   );
 }

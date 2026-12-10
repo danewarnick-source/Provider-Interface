@@ -110,7 +110,7 @@ function rawFindings(shift: RuleShift, ctx: RuleContext, batch: readonly RuleShi
     ...travelGapRule(shift, ctx, batch),
     ...preferenceRule(shift, ctx),
     ...assumedRatioRule(shift, ctx),
-    ...availabilityRule(shift, ctx),
+    ...availabilityRule(shift, ctx, batch),
     ...windowRequirementRules(shift, ctx, batch),
   ];
 }

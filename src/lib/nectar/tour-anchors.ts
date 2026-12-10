@@ -198,13 +198,6 @@ export const TOUR_ANCHORS: TourAnchor[] = [
     surface: "staff",
   },
   {
-    id: "nav.my-time-corrections",
-    label: "My Time Corrections",
-    route: "/dashboard/my-time-corrections",
-    description: "Correction requests you sent to a supervisor.",
-    surface: "staff",
-  },
-  {
     id: "nav.ask-nectar",
     label: "Ask NECTAR",
     route: "/dashboard/ask-nectar",

@@ -60,23 +60,30 @@ export async function requireApprover(
   if (!verdict.ok) throw new Error(verdict.reason);
 }
 
-/** A person's live shifts on the days of a time-off request (inclusive). */
+export type DayShift = Placed & { starts_at: string; ends_at: string };
+
+/**
+ * A person's live shifts on the days of a time-off request (inclusive): who
+ * approves it (decideTimeOff) and, on the phone, what it would leave
+ * (previewTimeOff, B13).
+ */
 export async function shiftsOnDays(
   db: Db,
   orgId: string,
   staffId: string,
   from: string,
   to: string,
-): Promise<Placed[]> {
-  return rows<Placed>(
+): Promise<DayShift[]> {
+  return rows<DayShift>(
     db
       .from("scheduled_shifts")
-      .select("team_id, client_id")
+      .select("team_id, client_id, starts_at, ends_at")
       .eq("organization_id", orgId)
       .eq("staff_id", staffId)
       .neq("status", "cancelled")
       .gte("starts_at", parseLocalDate(from).toISOString())
-      .lt("starts_at", parseLocalDate(addDaysKey(to, 1)).toISOString()),
+      .lt("starts_at", parseLocalDate(addDaysKey(to, 1)).toISOString())
+      .order("starts_at"),
   );
 }
 

@@ -4,9 +4,11 @@ import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { notify } from "@/lib/scheduler/notify";
 
 /**
- * The named coworker (or, for an open swap, any coworker) accepts or declines.
- * The scheduler still approves. Goes through the respond_to_swap_request
- * database function so the coworker can only touch the partner fields.
+ * The named coworker accepts or declines a swap (My Schedule › Requests and
+ * Today, swap-asks.tsx). The lead still approves in Needs you. Goes through
+ * the respond_to_swap_request database function so the coworker can only
+ * touch the partner fields. Give-aways have no coworker (the database refuses
+ * a taker on one); the lead splits or keeps them.
  */
 export const respondToSwapRequest = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])

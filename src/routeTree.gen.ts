@@ -75,7 +75,6 @@ import { Route as DashboardMyHistoricalDailyNotesRouteImport } from './routes/da
 import { Route as DashboardMyHistoricalRecordsRouteImport } from './routes/dashboard.my-historical-records'
 import { Route as DashboardMyHistoricalTimesheetsRouteImport } from './routes/dashboard.my-historical-timesheets'
 import { Route as DashboardMyObligationsRouteImport } from './routes/dashboard.my-obligations'
-import { Route as DashboardMyTimeCorrectionsRouteImport } from './routes/dashboard.my-time-corrections'
 import { Route as DashboardNectarCompanyProfileRouteImport } from './routes/dashboard.nectar-company-profile'
 import { Route as DashboardNectarDocsRouteImport } from './routes/dashboard.nectar-docs'
 import { Route as DashboardPbaLedgerRouteImport } from './routes/dashboard.pba-ledger'
@@ -543,12 +542,6 @@ const DashboardMyObligationsRoute = DashboardMyObligationsRouteImport.update({
   path: '/my-obligations',
   getParentRoute: () => DashboardRoute,
 } as any)
-const DashboardMyTimeCorrectionsRoute =
-  DashboardMyTimeCorrectionsRouteImport.update({
-    id: '/my-time-corrections',
-    path: '/my-time-corrections',
-    getParentRoute: () => DashboardRoute,
-  } as any)
 const DashboardNectarCompanyProfileRoute =
   DashboardNectarCompanyProfileRouteImport.update({
     id: '/nectar-company-profile',
@@ -1310,7 +1303,6 @@ export interface FileRoutesByFullPath {
   '/dashboard/my-historical-records': typeof DashboardMyHistoricalRecordsRoute
   '/dashboard/my-historical-timesheets': typeof DashboardMyHistoricalTimesheetsRoute
   '/dashboard/my-obligations': typeof DashboardMyObligationsRoute
-  '/dashboard/my-time-corrections': typeof DashboardMyTimeCorrectionsRoute
   '/dashboard/nectar-company-profile': typeof DashboardNectarCompanyProfileRoute
   '/dashboard/nectar-docs': typeof DashboardNectarDocsRoute
   '/dashboard/pba-ledger': typeof DashboardPbaLedgerRoute
@@ -1496,7 +1488,6 @@ export interface FileRoutesByTo {
   '/dashboard/my-historical-records': typeof DashboardMyHistoricalRecordsRoute
   '/dashboard/my-historical-timesheets': typeof DashboardMyHistoricalTimesheetsRoute
   '/dashboard/my-obligations': typeof DashboardMyObligationsRoute
-  '/dashboard/my-time-corrections': typeof DashboardMyTimeCorrectionsRoute
   '/dashboard/nectar-company-profile': typeof DashboardNectarCompanyProfileRoute
   '/dashboard/nectar-docs': typeof DashboardNectarDocsRoute
   '/dashboard/pba-ledger': typeof DashboardPbaLedgerRoute
@@ -1691,7 +1682,6 @@ export interface FileRoutesById {
   '/dashboard/my-historical-records': typeof DashboardMyHistoricalRecordsRoute
   '/dashboard/my-historical-timesheets': typeof DashboardMyHistoricalTimesheetsRoute
   '/dashboard/my-obligations': typeof DashboardMyObligationsRoute
-  '/dashboard/my-time-corrections': typeof DashboardMyTimeCorrectionsRoute
   '/dashboard/nectar-company-profile': typeof DashboardNectarCompanyProfileRoute
   '/dashboard/nectar-docs': typeof DashboardNectarDocsRoute
   '/dashboard/pba-ledger': typeof DashboardPbaLedgerRoute
@@ -1887,7 +1877,6 @@ export interface FileRouteTypes {
     | '/dashboard/my-historical-records'
     | '/dashboard/my-historical-timesheets'
     | '/dashboard/my-obligations'
-    | '/dashboard/my-time-corrections'
     | '/dashboard/nectar-company-profile'
     | '/dashboard/nectar-docs'
     | '/dashboard/pba-ledger'
@@ -2073,7 +2062,6 @@ export interface FileRouteTypes {
     | '/dashboard/my-historical-records'
     | '/dashboard/my-historical-timesheets'
     | '/dashboard/my-obligations'
-    | '/dashboard/my-time-corrections'
     | '/dashboard/nectar-company-profile'
     | '/dashboard/nectar-docs'
     | '/dashboard/pba-ledger'
@@ -2267,7 +2255,6 @@ export interface FileRouteTypes {
     | '/dashboard/my-historical-records'
     | '/dashboard/my-historical-timesheets'
     | '/dashboard/my-obligations'
-    | '/dashboard/my-time-corrections'
     | '/dashboard/nectar-company-profile'
     | '/dashboard/nectar-docs'
     | '/dashboard/pba-ledger'
@@ -2904,13 +2891,6 @@ declare module '@tanstack/react-router' {
       path: '/my-obligations'
       fullPath: '/dashboard/my-obligations'
       preLoaderRoute: typeof DashboardMyObligationsRouteImport
-      parentRoute: typeof DashboardRoute
-    }
-    '/dashboard/my-time-corrections': {
-      id: '/dashboard/my-time-corrections'
-      path: '/my-time-corrections'
-      fullPath: '/dashboard/my-time-corrections'
-      preLoaderRoute: typeof DashboardMyTimeCorrectionsRouteImport
       parentRoute: typeof DashboardRoute
     }
     '/dashboard/nectar-company-profile': {
@@ -4081,7 +4061,6 @@ interface DashboardRouteChildren {
   DashboardMyHistoricalRecordsRoute: typeof DashboardMyHistoricalRecordsRoute
   DashboardMyHistoricalTimesheetsRoute: typeof DashboardMyHistoricalTimesheetsRoute
   DashboardMyObligationsRoute: typeof DashboardMyObligationsRoute
-  DashboardMyTimeCorrectionsRoute: typeof DashboardMyTimeCorrectionsRoute
   DashboardNectarCompanyProfileRoute: typeof DashboardNectarCompanyProfileRoute
   DashboardNectarDocsRoute: typeof DashboardNectarDocsRoute
   DashboardPbaLedgerRoute: typeof DashboardPbaLedgerRoute
@@ -4165,7 +4144,6 @@ const DashboardRouteChildren: DashboardRouteChildren = {
   DashboardMyHistoricalRecordsRoute: DashboardMyHistoricalRecordsRoute,
   DashboardMyHistoricalTimesheetsRoute: DashboardMyHistoricalTimesheetsRoute,
   DashboardMyObligationsRoute: DashboardMyObligationsRoute,
-  DashboardMyTimeCorrectionsRoute: DashboardMyTimeCorrectionsRoute,
   DashboardNectarCompanyProfileRoute: DashboardNectarCompanyProfileRoute,
   DashboardNectarDocsRoute: DashboardNectarDocsRoute,
   DashboardPbaLedgerRoute: DashboardPbaLedgerRoute,

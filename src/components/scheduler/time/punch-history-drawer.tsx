@@ -7,7 +7,8 @@
 import { useState, type ReactNode } from "react";
 import { Button } from "@/components/ui/button";
 import { DrawerShell } from "@/components/scheduler/board/board-ui";
-import { fmtStamp, historyLines, isManual, type TimePunch } from "@/lib/scheduler/time-punches";
+import { historyLines } from "@/lib/scheduler/punch-history";
+import { fmtStamp, isManual, type TimePunch } from "@/lib/scheduler/time-punches";
 import { fmtClock } from "@/lib/scheduler/board-model";
 import { FixPunchForm } from "./fix-punch-form";
 

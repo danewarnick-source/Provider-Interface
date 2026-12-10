@@ -40,7 +40,9 @@ const mine = (id: string, o: Partial<MyShift> = {}): MyShift => ({
 test("phoneTab defaults to Today", () => {
   assert.equal(phoneTab("open"), "open");
   assert.equal(phoneTab("schedule"), "schedule");
-  assert.equal(phoneTab("requests"), "today");
+  assert.equal(phoneTab("requests"), "requests");
+  assert.equal(phoneTab("me"), "me");
+  assert.equal(phoneTab("other"), "today");
   assert.equal(phoneTab(undefined), "today");
 });
 

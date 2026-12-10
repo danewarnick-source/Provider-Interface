@@ -2,13 +2,14 @@
 // preferences, worksheet hours, and the assumed ratio (Decision 13). Each rule
 // returns its default level; the agency's strength is applied in rules.ts.
 import { denverWallToIso } from "../denver-date.ts";
+import { overMaxLine, unavailableLine } from "./availability.ts";
 import { RATIO_CODES } from "./ratios.ts";
 import { evidenceStateOn } from "./rules-qualifications.ts";
 import type { Finding, RuleContext, RuleShift } from "./rules-types.ts";
 import {
   clientOf, dayOf, find, firstName, ms, othersOf, staffOf, sumHours, up, weekOf,
 } from "./rules-util.ts";
-import { addDaysKey, daysBetween, weekdayOf } from "./time.ts";
+import { addDaysKey, daysBetween } from "./time.ts";
 
 const HOUR = 3_600_000;
 
@@ -183,17 +184,22 @@ export function windowRequirementRules(s: RuleShift, ctx: RuleContext, batch: re
 }
 
 
-/** Outside the weekly availability the person gave. Warn. */
-export function availabilityRule(s: RuleShift, ctx: RuleContext): Finding[] {
+/**
+ * Availability the person gave (staff_availability, B13): a shift on a day
+ * they marked unavailable or on their off weekend, and a week over the most
+ * hours they asked for. Warn only (Dane, Dec 10); the agency's strength for
+ * "Outside availability" applies to both.
+ */
+export function availabilityRule(s: RuleShift, ctx: RuleContext, batch: readonly RuleShift[]): Finding[] {
   const staff = staffOf(ctx, s);
-  const windows = staff?.availability?.[weekdayOf(dayOf(s))];
-  if (!staff || !staff.availability || s.parentShiftId) return [];
-  if (!windows || windows.length === 0) return [];
-  const day = dayOf(s);
-  const inside = windows.some(([from, to]) => {
-    const [fh, fm] = from.split(":").map(Number);
-    const [th, tm] = to.split(":").map(Number);
-    return ms(s.startsAt) >= ms(denverWallToIso(day, fh!, fm!)) && ms(s.endsAt) <= ms(denverWallToIso(day, th!, tm!));
-  });
-  return inside ? [] : [find("outside_availability", "warn", `${firstName(staff.name)} said they aren't available then`)];
+  const a = staff?.availability;
+  if (!staff || !a || s.parentShiftId) return [];
+  const first = firstName(staff.name);
+  const out: Finding[] = [];
+  const day = unavailableLine(a, dayOf(s), first);
+  if (day) out.push(find("outside_availability", "warn", day));
+  const week = sumHours(staffShifts(s, ctx, batch).filter((o) => weekOf(o) === weekOf(s)));
+  const over = overMaxLine(a, week, first);
+  if (over) out.push(find("over_max_hours", "warn", over));
+  return out;
 }

@@ -1,14 +1,15 @@
 // Builds the Needs you list (B5) from what needs.server.ts loaded. Pure: every
 // row, its words and whether this viewer may act on it. This file makes the
 // shift rows (call-outs, late and missed clock-ins, open shifts and claims,
-// swaps, time off); needs-rows.ts makes the rest (punch fixes, cards, 1056,
+// swaps, give-aways (B13), time off); needs-rows.ts makes the rest (punch fixes, cards, 1056,
 // overtime), needs-gaps.ts the coverage gaps at homes and needs-host-away.ts
 // the host away rows (B7b). Kinds, tags and
 // order are needs-items.ts; late/missed is late-punch.ts; who approves is
 // needs-approvers.ts. Office screen only: rows
 // name clients and team members (texts to staff never do).
 import { fmtDay } from "./auth-outlook.ts";
-import { isCancelled, shiftHours, staffHours, type BoardShift } from "./board-model.ts";
+import { fmtSpan, isCancelled, shiftHours, staffHours, type BoardShift } from "./board-model.ts";
+import { partLabel, splitShift } from "./give-away.ts";
 import { punchState, minutesLate, shiftWhen } from "./late-punch.ts";
 import { canApprove, homesOfShifts } from "./needs-approvers.ts";
 import { sortNeeds, type NeedItem } from "./needs-items.ts";
@@ -49,6 +50,33 @@ export function buildNeeds(i: NeedsInput): NeedItem[] {
   const out: NeedItem[] = [];
   const calledOut = new Set(i.callouts.map((c) => c.scheduled_shift_id));
   const noScheduling = { ok: false as const, reason: "Needs Scheduling edit access." };
+
+  const giveAwayRow = (w: NeedsInput["swaps"][number], s: BoardShift): NeedItem => {
+    const part =
+      w.part_starts_at && w.part_ends_at
+        ? { starts_at: w.part_starts_at, ends_at: w.part_ends_at }
+        : null;
+    const split = splitShift(s, part);
+    const who = first(name(w.from_staff_id));
+    return {
+      key: `give_away:${w.id}`,
+      kind: "give_away",
+      level: "warn",
+      tier: 1,
+      at: s.starts_at,
+      title: `${name(w.from_staff_id)} · ${where(s)}`,
+      why: split
+        ? `${who} can't work ${partLabel(s, split.given)} and keeps ${fmtSpan(split.kept)} if you split it. The part becomes an open shift.`
+        : `${who} asks to give away the whole shift. It becomes an open shift.`,
+      shiftId: s.id,
+      staffId: w.from_staff_id,
+      refId: w.id,
+      part: !!split,
+      approve: i.viewer.canEditScheduling
+        ? canApprove("swap", i.viewer, homesOf([s]))
+        : noScheduling,
+    };
+  };
 
   for (const c of i.callouts) {
     const s = byId.get(c.scheduled_shift_id);
@@ -127,7 +155,12 @@ export function buildNeeds(i: NeedsInput): NeedItem[] {
 
   for (const w of i.swaps) {
     const s = byId.get(w.shift_id);
-    if (!s || isCancelled(s) || !w.to_staff_id) continue;
+    if (!s || isCancelled(s)) continue;
+    if (w.kind === "give_away") {
+      out.push(giveAwayRow(w, s));
+      continue;
+    }
+    if (!w.to_staff_id) continue;
     const h = hoursNow(w.to_staff_id);
     out.push({
       key: `swap:${w.id}`,

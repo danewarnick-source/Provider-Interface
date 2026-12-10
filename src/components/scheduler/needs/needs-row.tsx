@@ -5,7 +5,8 @@
 // (B7); a host away row adds coverage shifts, records that the residents stay
 // elsewhere, finds staff or cancels coverage no longer needed (B7b); a missed
 // visit's "They worked it: add the punch" opens Add a punch on that shift
-// (B9; the row clears once the punch exists); the escalation line and Start /
+// (B9; the row clears once the punch exists); a give-away is split or kept
+// (B13); the escalation line and Start /
 // Stop escalation are EscalationControls. A button the viewer can't use is
 // disabled and says why underneath.
 import { useState } from "react";
@@ -85,6 +86,14 @@ export function NeedsRow({ item: i, act }: { item: NeedItem; act: NeedsActions }
     swap: [
       { label: "Approve swap", onClick: () => act.swapOk(i.key, i.refId!), off: decide },
       { label: "Deny", onClick: () => act.swapNo(i.key, i.refId!), off: decide },
+    ],
+    give_away: [
+      {
+        label: i.part ? "Split and offer the part" : "Make it open and offer it",
+        onClick: () => act.giveSplit(i.key, i.refId!, !!i.part),
+        off: decide,
+      },
+      { label: "Keep whole shift", onClick: () => act.giveKeep(i.key, i.refId!), off: decide },
     ],
     timeoff: [
       { label: "Approve", onClick: () => act.timeOff(i.key, i.refId!, true), off: decide },

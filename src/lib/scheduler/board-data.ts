@@ -2,12 +2,13 @@
 // signed-in user (RLS applies). loadBoardData: clients, homes (teams), active
 // team members (organization_members, then profiles: two queries joined here,
 // never an embed), shifts in range, each client's 1056 codes, caseloads, time
-// off (with host away coverage, B7b), shift types (B2 Settings), the overtime threshold and what coverage at
+// off (with host away coverage, B7b), availability (B13), shift types (B2 Settings), the overtime threshold and what coverage at
 // the homes reads (coverage-load.ts, B7). The 1056 outlook loads in
 // auth-outlook-load.ts.
 import { supabase } from "@/integrations/supabase/client";
 import type { BoardClient, BoardShift, BoardTeam } from "@/lib/scheduler/board-model";
 import { loadCoverageData, type CoverageData } from "@/lib/scheduler/coverage-load";
+import { availabilityOf, type Availability } from "@/lib/scheduler/availability";
 
 export type BoardStaff = { id: string; name: string };
 export type BoardCode = {
@@ -42,6 +43,8 @@ export type BoardData = {
   codes: BoardCode[];
   assigns: BoardAssign[];
   timeOff: BoardTimeOff[];
+  /** Each person's standing availability (staff_availability), by staff id. */
+  availability: Map<string, Availability>;
   shiftTypes: BoardShiftType[];
   otHours: number;
   coverage: CoverageData;
@@ -68,57 +71,72 @@ export type BoardRange = { startIso: string; endIso: string; from: string; to: s
 
 export async function loadBoardData(orgId: string, range: BoardRange): Promise<BoardData> {
   const org = orgId;
-  const [clients, teams, members, shifts, codes, assigns, timeOff, types, settings, coverage] =
-    await Promise.all([
-      supabase
-        .from("clients")
-        .select("id, first_name, last_name, team_id")
-        .eq("organization_id", org)
-        .is("deleted_at", null),
-      supabase
-        .from("teams")
-        .select("id, team_name, team_type, manager_id")
-        .eq("organization_id", org)
-        .eq("active", true)
-        .order("team_name"),
-      supabase
-        .from("organization_members")
-        .select("user_id")
-        .eq("organization_id", org)
-        .eq("active", true)
-        .is("deleted_at", null),
-      supabase
-        .from("scheduled_shifts")
-        .select(SHIFT_SELECT)
-        .eq("organization_id", org)
-        .gte("starts_at", range.startIso)
-        .lt("starts_at", range.endIso)
-        .order("starts_at"),
-      supabase
-        .from("client_billing_codes")
-        .select("client_id, service_code, service_start_date, service_end_date")
-        .eq("organization_id", org),
-      supabase.from("staff_assignments").select("staff_id, client_id").eq("organization_id", org),
-      supabase
-        .from("time_off_requests")
-        .select("id, staff_id, start_date, end_date, status, coverage")
-        .eq("organization_id", org)
-        .in("status", ["approved", "pending"])
-        .lte("start_date", range.to)
-        .gte("end_date", range.from),
-      supabase
-        .from("shift_types")
-        .select("key, name, start_time, end_time, used_at")
-        .eq("organization_id", org)
-        .is("archived_at", null)
-        .order("start_time"),
-      supabase
-        .from("org_shift_behavior_settings")
-        .select("ot_threshold_hours")
-        .eq("organization_id", org)
-        .maybeSingle(),
-      loadCoverageData(supabase, org),
-    ]);
+  const [
+    clients,
+    teams,
+    members,
+    shifts,
+    codes,
+    assigns,
+    timeOff,
+    avail,
+    types,
+    settings,
+    coverage,
+  ] = await Promise.all([
+    supabase
+      .from("clients")
+      .select("id, first_name, last_name, team_id")
+      .eq("organization_id", org)
+      .is("deleted_at", null),
+    supabase
+      .from("teams")
+      .select("id, team_name, team_type, manager_id")
+      .eq("organization_id", org)
+      .eq("active", true)
+      .order("team_name"),
+    supabase
+      .from("organization_members")
+      .select("user_id")
+      .eq("organization_id", org)
+      .eq("active", true)
+      .is("deleted_at", null),
+    supabase
+      .from("scheduled_shifts")
+      .select(SHIFT_SELECT)
+      .eq("organization_id", org)
+      .gte("starts_at", range.startIso)
+      .lt("starts_at", range.endIso)
+      .order("starts_at"),
+    supabase
+      .from("client_billing_codes")
+      .select("client_id, service_code, service_start_date, service_end_date")
+      .eq("organization_id", org),
+    supabase.from("staff_assignments").select("staff_id, client_id").eq("organization_id", org),
+    supabase
+      .from("time_off_requests")
+      .select("id, staff_id, start_date, end_date, status, coverage")
+      .eq("organization_id", org)
+      .in("status", ["approved", "pending"])
+      .lte("start_date", range.to)
+      .gte("end_date", range.from),
+    supabase
+      .from("staff_availability")
+      .select("staff_id, unavailable_weekdays, off_weekend_start, max_hours_week")
+      .eq("organization_id", org),
+    supabase
+      .from("shift_types")
+      .select("key, name, start_time, end_time, used_at")
+      .eq("organization_id", org)
+      .is("archived_at", null)
+      .order("start_time"),
+    supabase
+      .from("org_shift_behavior_settings")
+      .select("ot_threshold_hours")
+      .eq("organization_id", org)
+      .maybeSingle(),
+    loadCoverageData(supabase, org),
+  ]);
   const ids = [
     ...new Set(
       must(members)
@@ -144,6 +162,7 @@ export async function loadBoardData(orgId: string, range: BoardRange): Promise<B
     codes: must(codes),
     assigns: must(assigns),
     timeOff: must(timeOff),
+    availability: new Map(must(avail).map((a) => [a.staff_id, availabilityOf(a)])),
     shiftTypes: must(types),
     otHours: Number(settings.data?.ot_threshold_hours ?? 40),
     coverage,

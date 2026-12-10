@@ -16170,8 +16170,11 @@ export type Database = {
           decided_by: string | null
           from_staff_id: string
           id: string
+          kind: string
           note: string | null
           organization_id: string
+          part_ends_at: string | null
+          part_starts_at: string | null
           partner_responded_at: string | null
           partner_status: string
           shift_id: string
@@ -16186,8 +16189,11 @@ export type Database = {
           decided_by?: string | null
           from_staff_id: string
           id?: string
+          kind?: string
           note?: string | null
           organization_id: string
+          part_ends_at?: string | null
+          part_starts_at?: string | null
           partner_responded_at?: string | null
           partner_status?: string
           shift_id: string
@@ -16201,8 +16207,11 @@ export type Database = {
           decided_by?: string | null
           from_staff_id?: string
           id?: string
+          kind?: string
           note?: string | null
           organization_id?: string
+          part_ends_at?: string | null
+          part_starts_at?: string | null
           partner_responded_at?: string | null
           partner_status?: string
           shift_id?: string
@@ -16441,6 +16450,65 @@ export type Database = {
             columns: ["client_id"]
             isOneToOne: false
             referencedRelation: "clients"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      staff_availability: {
+        Row: {
+          created_at: string
+          id: string
+          max_hours_week: number | null
+          off_weekend_start: string | null
+          organization_id: string
+          staff_id: string
+          unavailable_weekdays: number[]
+          updated_at: string
+          updated_by: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          id?: string
+          max_hours_week?: number | null
+          off_weekend_start?: string | null
+          organization_id: string
+          staff_id: string
+          unavailable_weekdays?: number[]
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          max_hours_week?: number | null
+          off_weekend_start?: string | null
+          organization_id?: string
+          staff_id?: string
+          unavailable_weekdays?: number[]
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "staff_availability_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "staff_availability_staff_id_fkey"
+            columns: ["staff_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "staff_availability_updated_by_fkey"
+            columns: ["updated_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
             referencedColumns: ["id"]
           },
         ]

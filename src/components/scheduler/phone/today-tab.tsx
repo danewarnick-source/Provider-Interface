@@ -1,5 +1,6 @@
 // My Schedule › Today (B12): the office's asks and schedule changes first
-// (escalation asks, B4 change cards), then today's shift card, card alerts,
+// (escalation asks, B4 change cards), swaps coworkers asked them to take
+// (B13), then today's shift card, card alerts,
 // "Confirm N shifts" for the next two weeks, how many open shifts fit, and the
 // "Not with a client" clock where the agency allows it.
 import { Button } from "@/components/ui/button";
@@ -11,6 +12,7 @@ import { EscalationAskCards } from "@/components/scheduler/shared/escalation-ask
 import { ShiftChangeCards } from "@/components/scheduler/shared/shift-change-cards";
 import { CardAlerts } from "./card-alerts";
 import { GeneralClockSection } from "./general-clock-section";
+import { SwapAsks } from "./swap-asks";
 import { useNow, useOpenShiftsForMe } from "./use-phone-reads";
 import { TodayCard } from "./today-card";
 import { useConfirmShifts } from "./use-phone-actions";
@@ -28,6 +30,7 @@ export function TodayTab({ orgId, onOpenTab }: { orgId: string; onOpenTab: () =>
     <div className="space-y-4">
       <EscalationAskCards organizationId={orgId} />
       <ShiftChangeCards organizationId={orgId} />
+      <SwapAsks orgId={orgId} />
       <TodayCard />
       <CardAlerts organizationId={orgId} />
       {pending.length > 0 && (

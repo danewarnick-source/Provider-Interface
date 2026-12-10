@@ -1,17 +1,15 @@
 // My Schedule › Schedule (B12): the team member's published shifts by Week or
-// Month, Confirm all for the range's unconfirmed shifts, and (kept for B13)
-// Request time off with their requests. Week / Month and the day shown live in
+// Month and Confirm all for the range's unconfirmed shifts (time off, give-aways
+// and swaps are on Requests, B13). Week / Month and the day shown live in
 // the URL (view, on); the route passes them in. Month shows a count per day;
 // tapping a day opens that week.
-import { CalendarOff, ChevronLeft, ChevronRight } from "lucide-react";
+import { ChevronLeft, ChevronRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useMyShifts } from "@/hooks/use-my-shifts";
 import { monthCells, toConfirm, type MyShift } from "@/lib/scheduler/phone";
 import { hhsVisitLabel } from "@/lib/scheduler/hhs-visit";
 import { addDaysKey, dayKey, parseLocalDate, weekStartKey } from "@/lib/scheduler/time";
 import { HhsExplainerBanner } from "@/components/scheduler/shared/hhs-explainer-banner";
-import { RequestTimeOffDialog } from "@/components/scheduler/shared/request-time-off-dialog";
-import { MyTimeOffPanel } from "./my-time-off-panel";
 import { ScheduleRow } from "./schedule-row";
 import { useNow } from "./use-phone-reads";
 import { useConfirmShifts } from "./use-phone-actions";
@@ -123,13 +121,6 @@ export function ScheduleTab({
             Back to today
           </Button>
         )}
-        <RequestTimeOffDialog
-          trigger={
-            <Button variant="outline" className="min-h-11">
-              <CalendarOff className="mr-1 h-4 w-4" /> Request time off
-            </Button>
-          }
-        />
       </div>
       {shifts.some((s) => hhsVisitLabel(s.service_code, s.is_host_home)) && <HhsExplainerBanner />}
       {isLoading ? (
@@ -144,7 +135,6 @@ export function ScheduleTab({
           onPick={(d) => onChange({ view: "week", on: d })}
         />
       )}
-      <MyTimeOffPanel />
     </div>
   );
 }
