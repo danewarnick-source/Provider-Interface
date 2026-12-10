@@ -236,11 +236,11 @@ async function persistChunkResult(
       extracted_items: [
         ...job.extracted_items,
         ...result.items,
-      ] as unknown as Json,
+      ] as unknown as Json[],
       chunk_failures: [
         ...job.chunk_failures,
         ...result.failures,
-      ] as unknown as Json,
+      ] as unknown as Json[],
     })
     .eq("id", jobId);
 }

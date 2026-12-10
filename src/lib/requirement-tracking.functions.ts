@@ -87,7 +87,7 @@ export const updateRequirementTracking = createServerFn({ method: "POST" })
     next.updated_at = new Date().toISOString();
     next.updated_by = userId;
 
-    const newMeta = { ...md, tracking: next } as Json;
+    const newMeta = { ...md, tracking: next } as NonNullable<Json>;
 
     const { error: uErr } = await supabase
       .from("nectar_requirements")

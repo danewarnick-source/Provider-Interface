@@ -465,7 +465,7 @@ export const providerConfirmRequirement = createServerFn({ method: "POST" })
     };
 
     if (hasTracking) {
-      const newMeta = { ...md, tracking: nextTracking } as Json;
+      const newMeta = { ...md, tracking: nextTracking } as NonNullable<Json>;
       await context.supabase
         .from("nectar_requirements")
         .update({ ...baseUpdate, metadata: newMeta })

@@ -225,7 +225,7 @@ export const setRequirementClassification = createServerFn({ method: "POST" })
     if (data.renewalCadence !== undefined) nextMd["renewal_cadence"] = data.renewalCadence;
     const { error } = await supabase
       .from("nectar_requirements")
-      .update({ metadata: nextMd as Json })
+      .update({ metadata: nextMd as NonNullable<Json> })
       .eq("id", data.requirementId);
     if (error) throw new Error(error.message);
     return { ok: true };
@@ -335,7 +335,7 @@ export const autoClassifyRequirements = createServerFn({ method: "POST" })
       };
       const { error: upErr } = await supabase
         .from("nectar_requirements")
-        .update({ metadata: nextMd as Json })
+        .update({ metadata: nextMd as NonNullable<Json> })
         .eq("id", r.id);
       if (!upErr) {
         classified += 1;
