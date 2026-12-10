@@ -6,11 +6,11 @@
 
 import { CONTACT_ROLE_LABELS, type ContactRole } from "../contacts/contacts.ts";
 import {
-  LEGACY_ALERT_KEY,
-  LEGACY_CONTACT_KEYS,
-  LEGACY_SINGLE_SOURCE_KEYS,
+  IMPORT_ALERT_KEY,
+  IMPORT_CONTACT_KEYS,
+  IMPORT_SINGLE_SOURCE_KEYS,
   type ContactPart,
-} from "../legacy-fields.ts";
+} from "../import-contact-keys.ts";
 import { MEDICAL_CLIENT_FIELDS } from "../writes.ts";
 import type { ManageClientAction } from "../guards.ts";
 
@@ -65,7 +65,7 @@ export type ProfileFieldMeta =
     };
 
 const CONTACT_FIELD_MAP: Record<string, ProfileFieldMeta> = Object.fromEntries(
-  Object.entries(LEGACY_CONTACT_KEYS).map(([key, contact]) => [
+  Object.entries(IMPORT_CONTACT_KEYS).map(([key, contact]) => [
     key,
     {
       contact,
@@ -88,7 +88,7 @@ export const PROFILE_FIELD_MAP: Record<string, ProfileFieldMeta> = {
   phone: { column: "phone_number", label: "Phone", kind: "text" },
   physical_address: { column: "physical_address", label: "Physical address", kind: "text" },
   is_own_guardian: { column: "is_own_guardian", label: "Own guardian", kind: "bool" },
-  [LEGACY_ALERT_KEY]: { column: "special_directions", label: "Must-knows for staff", kind: "text" },
+  [IMPORT_ALERT_KEY]: { column: "special_directions", label: "Must-knows for staff", kind: "text" },
   special_directions: { column: "special_directions", label: "Special directions", kind: "text" },
   dysphagia: { column: "dysphagia", label: "Dysphagia", kind: "bool" },
   allergies: { column: "allergies", label: "Allergies", kind: "array" },
@@ -97,14 +97,13 @@ export const PROFILE_FIELD_MAP: Record<string, ProfileFieldMeta> = {
   mobility_notes: { column: "mobility", label: "Mobility", kind: "array" },
   adaptive_equipment: { column: "mobility", label: "Mobility (equipment)", kind: "array" },
   bsp_status: { column: "bsp_status", label: "BSP status", kind: "text" },
-  [LEGACY_SINGLE_SOURCE_KEYS.insurance]: { column: "insurance", label: "Insurance", kind: "text" },
+  [IMPORT_SINGLE_SOURCE_KEYS.insurance]: { column: "insurance", label: "Insurance", kind: "text" },
   housing_voucher: { column: "housing_voucher", label: "Housing voucher", kind: "text" },
-  [LEGACY_SINGLE_SOURCE_KEYS.living]: {
+  [IMPORT_SINGLE_SOURCE_KEYS.living]: {
     column: "about_me",
     label: "About me (preferred living)",
     kind: "text",
   },
-  plan_year: { column: "plan_year", label: "Plan year", kind: "text" },
   disability_category: {
     column: "disability_category",
     label: "Disability category",
@@ -150,7 +149,7 @@ export const PROFILE_FIELD_MAP: Record<string, ProfileFieldMeta> = {
     label: "Rights restrictions",
     kind: "array",
   },
-  [LEGACY_SINGLE_SOURCE_KEYS.activities]: {
+  [IMPORT_SINGLE_SOURCE_KEYS.activities]: {
     column: "about_me",
     label: "About me (activities)",
     kind: "array",

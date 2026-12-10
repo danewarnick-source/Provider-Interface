@@ -8,7 +8,7 @@
 // data; the explicit "has" entry exists so a Yes-answered field that hasn't
 // had data entered yet still reads as needs-data (not "unknown").
 
-import { LEGACY_ALERT_KEY } from "./clients/legacy-fields.ts";
+import { IMPORT_ALERT_KEY } from "./clients/import-contact-keys.ts";
 
 export type FieldState = "has" | "none" | "unknown";
 
@@ -55,7 +55,7 @@ export const TRACKED_FIELDS: TrackedField[] = [
     question: "Are there any rights restrictions for this client?",
     positiveStatement: "No rights restrictions." },
   // Stored confirmation key (clients.field_confirmations) for the staff must-knows.
-  { key: LEGACY_ALERT_KEY, label: "Must-knows for staff",
+  { key: IMPORT_ALERT_KEY, label: "Must-knows for staff",
     question: "Are there any clinical alerts or special directions staff must know?",
     positiveStatement: "No clinical alerts." },
   { key: "court_orders", label: "Court orders",

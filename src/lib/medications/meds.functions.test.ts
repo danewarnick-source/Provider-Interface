@@ -91,14 +91,13 @@ const complete = {
 };
 
 describe("saveMedicationRow", () => {
-  it("adds a medication, syncs the legacy columns and logs an 'add' change", async () => {
+  it("adds a medication and logs an 'add' change", async () => {
     const db = fakeDb();
     const { id, changes } = await saveMedicationRow(db, { ...scope, input: complete });
     const med = db.tables.client_medications[0];
     assert.equal(med.id, id);
     assert.equal(med.organization_id, "org");
-    assert.equal(med.support_level, "staff_administered");
-    assert.equal(med.scheduled_time, "08:00");
+    assert.equal(med.how_taken, complete.how_taken);
     assert.deepEqual(changes.medication_name, { from: null, to: "Sertraline" });
     const log = db.tables.client_medication_changes[0];
     assert.equal(log.action, "add");
@@ -141,7 +140,7 @@ describe("saveMedicationRow", () => {
     assert.ok(ok.id);
   });
 
-  it("edits with a field diff, keeps support_level when it already matches, and skips no-op saves", async () => {
+  it("edits with a field diff and skips no-op saves", async () => {
     const db = fakeDb({
       client_medications: [
         {
@@ -153,7 +152,6 @@ describe("saveMedicationRow", () => {
           paused_at: null,
           ...complete,
           how_taken: "nurse",
-          support_level: "lpn",
         },
       ],
     });
@@ -163,7 +161,6 @@ describe("saveMedicationRow", () => {
       input: { dosage: "100 mg", how_taken: "nurse" },
     });
     assert.deepEqual(r.changes, { dosage: { from: "50 mg", to: "100 mg" } });
-    assert.equal(db.tables.client_medications[0].support_level, "lpn");
     assert.equal(db.tables.client_medication_changes.length, 1);
     await saveMedicationRow(db, { ...scope, id: "m1", input: { dosage: "100 mg" } });
     assert.equal(db.tables.client_medication_changes.length, 1);

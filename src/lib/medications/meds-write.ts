@@ -3,12 +3,7 @@
 // deleted: stopping sets discontinued_at; every change writes a
 // client_medication_changes row with the field diff.
 
-import {
-  requiredFieldErrors,
-  supportLevelForHowTaken,
-  type HowTaken,
-  type MedicationFields,
-} from "./med-rules.ts";
+import { requiredFieldErrors, type MedicationFields } from "./med-rules.ts";
 import { isClientMedicationFile } from "./med-files.ts";
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -71,7 +66,6 @@ export type MedicationRow = Record<string, unknown> & {
   is_active: boolean;
   discontinued_at: string | null;
   paused_at: string | null;
-  support_level?: string | null;
 };
 
 export type ChangeAction = "add" | "edit" | "pause" | "resume" | "stop" | "send";
@@ -162,24 +156,10 @@ export async function recordChange(
   if (error) throw new Error(error.message);
 }
 
-/** Legacy columns main still reads, kept in sync until M6. */
-function legacySync(
-  fields: Record<string, unknown>,
-  current: MedicationRow | null,
-): Record<string, unknown> {
-  const out: Record<string, unknown> = {};
-  if ("how_taken" in fields) {
-    out.support_level = supportLevelForHowTaken(
-      fields.how_taken as HowTaken | null,
-      current?.support_level ?? null,
-    );
-  }
-  if ("scheduled_times" in fields) {
-    const times = (fields.scheduled_times as string[] | null) ?? [];
-    out.scheduled_time = times[0] ?? null;
-    out.scheduled_times = times;
-  }
-  return out;
+/** An emptied time list saves as [] (never null). */
+function withTimeList(fields: Record<string, unknown>): Record<string, unknown> {
+  if (!("scheduled_times" in fields)) return fields;
+  return { ...fields, scheduled_times: (fields.scheduled_times as string[] | null) ?? [] };
 }
 
 const FILE_COLUMNS = ["packaging_approval_path", "label_photo_path", "consent_document_path"];
@@ -243,7 +223,7 @@ export async function saveMedicationRow(
 
   await assertOwnLinks(sb, a, fields, current);
   const changes = medicationDiff(current, fields);
-  const row = { ...fields, ...legacySync(fields, current) };
+  const row = withTimeList(fields);
   if (!current) {
     const { data, error } = await sb
       .from("client_medications")

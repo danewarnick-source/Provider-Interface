@@ -7,7 +7,6 @@ import {
   prnCheck,
   psychotropicWarnings,
   requiredFieldErrors,
-  supportLevelForHowTaken,
   type MedicationFields,
 } from "./med-rules.ts";
 
@@ -125,15 +124,11 @@ describe("how they take it", () => {
     assert.equal(howTakenLabel("nurse"), "Nurse gives it");
     assert.equal(howTakenLabel(null), "Not set");
   });
-  it("maps the legacy support level both ways", () => {
+  it("maps an imported support level", () => {
     assert.equal(howTakenFromSupportLevel("staff_observed"), "self");
     assert.equal(howTakenFromSupportLevel("staff_administered"), "assist");
     assert.equal(howTakenFromSupportLevel("delegated"), "nurse");
     assert.equal(howTakenFromSupportLevel(null), null);
-    assert.equal(supportLevelForHowTaken("self"), "staff_observed");
-    assert.equal(supportLevelForHowTaken("nurse", "lpn"), "lpn");
-    assert.equal(supportLevelForHowTaken("assist", "lpn"), "staff_administered");
-    assert.equal(supportLevelForHowTaken(null, "lpn"), null);
   });
 });
 

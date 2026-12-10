@@ -1,7 +1,7 @@
 // Client autofill, billing codes: the document's code rows become authorization
 // rows (client_billing_codes) for the agency's own codes; the 1056 wins on units.
 import { denverYmd } from "@/lib/denver-date";
-import { type LegacyExternalService } from "../legacy-fields";
+import { type ImportedExternalService } from "../import-contact-keys";
 import {
   type ApplyExtractedCtx,
   type ExtractedField,
@@ -19,7 +19,7 @@ import {
 export async function applyImportedCodes(
   run: ImportRun,
   ctx: Pick<ApplyExtractedCtx, "tenant" | "overrides">,
-): Promise<LegacyExternalService[]> {
+): Promise<ImportedExternalService[]> {
   const {
     supabase,
     organizationId,
@@ -31,7 +31,7 @@ export async function applyImportedCodes(
     suggested,
     writeScalarConflict,
   } = run;
-  let externalProviders: LegacyExternalService[] = [];
+  let externalProviders: ImportedExternalService[] = [];
 
   // Billing-code rows
   let codeRows: Array<{

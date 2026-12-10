@@ -17,16 +17,14 @@ function files(dir: string): string[] {
 }
 const rel = (p: string) => p.slice(SRC.length);
 
-// Generated types, plus two things that only share the name: an agency policy's
-// "job code" audience (agency_policies.audience_kind) and the clients.job_code
-// legacy column named in a comment that lists retired client fields.
+// Generated types, plus one thing that only shares the name: an agency policy's
+// "job code" audience (agency_policies.audience_kind).
 const JOB_CODE_OK = new Set([
   "integrations/supabase/types.ts",
   "lib/agency-policies.ts",
   "lib/agency-policies.test.ts",
   "lib/agency-policies.functions.ts",
   "components/agency-documents/company-policies-tab.tsx",
-  "lib/clients/legacy-fields.ts",
 ]);
 
 test("rules-warn.test.ts has no DSI-hours case and the rule is gone", () => {

@@ -3,11 +3,11 @@
 // ./profile-fields.ts. See that file's header for how storage works.
 
 import {
-  LEGACY_ALERT_KEY,
-  LEGACY_SINGLE_SOURCE_KEYS,
-  legacyContactKey,
+  IMPORT_ALERT_KEY,
+  IMPORT_SINGLE_SOURCE_KEYS,
+  importContactKey,
   type ContactPart,
-} from "../legacy-fields.ts";
+} from "../import-contact-keys.ts";
 import type { ContactRole } from "../contacts/contacts.ts";
 
 export type ProfileFieldStorage =
@@ -34,7 +34,7 @@ function contactField(
   label: string,
   extra: Pick<ProfileField, "sowRequired" | "extractionKeys"> = {},
 ): ProfileField {
-  return { key: legacyContactKey(role, part), label, type: "text", storage: { kind: "contact", role, part }, ...extra };
+  return { key: importContactKey(role, part), label, type: "text", storage: { kind: "contact", role, part }, ...extra };
 }
 
 export const CLIENT_PROFILE_FIELDS: ProfileField[] = [
@@ -68,7 +68,7 @@ export const CLIENT_PROFILE_FIELDS: ProfileField[] = [
     storage: { kind: "column", column: "mobility" }, extractionKeys: ["adaptive_equipment"] },
   { key: "special_directions", label: "Must-knows for staff", type: "textarea",
     storage: { kind: "column", column: "special_directions" }, sowRequired: true,
-    extractionKeys: [LEGACY_ALERT_KEY] },
+    extractionKeys: [IMPORT_ALERT_KEY] },
 
   // ── Contacts: support coordinator ─────────────────────────────────────
   contactField("support_coordinator", "name", "Support coordinator name", {
@@ -88,7 +88,7 @@ export const CLIENT_PROFILE_FIELDS: ProfileField[] = [
   contactField("prescriber", "name", "Prescribing physician name"),
   contactField("prescriber", "phone", "Prescribing physician phone"),
   { key: "insurance", label: "Insurance", type: "textarea",
-    storage: { kind: "column", column: "insurance" }, extractionKeys: [LEGACY_SINGLE_SOURCE_KEYS.insurance] },
+    storage: { kind: "column", column: "insurance" }, extractionKeys: [IMPORT_SINGLE_SOURCE_KEYS.insurance] },
 
   // ── Custom-backed: directives, clinical, legal ────────────────────────
   { key: "advanced_directives", label: "Advanced directives", type: "textarea",

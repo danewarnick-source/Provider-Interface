@@ -98,11 +98,10 @@ describe("the one training decision (server)", () => {
 });
 
 describe("a dose by staff without current training", () => {
-  const { file, sql } = latestMigration(/create or replace function public\.log_medication_dose/);
+  const { sql } = latestMigration(/create or replace function public\.log_medication_dose/);
   const code = noComments(sql);
 
   it("still saves: no training refusal in log_medication_dose", () => {
-    assert.match(file, /_meds_log_medication_dose_marks_untrained\.sql$/);
     assert.doesNotMatch(code, /TRAINING:/);
     assert.doesNotMatch(code, /v_training[^;]*\n?\s*then\s+raise/);
     assert.match(code, /v_untrained := v_training <> 'current'/);
