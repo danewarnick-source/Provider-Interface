@@ -26,12 +26,11 @@ import { EVV_SERVICE_CODES, isEvvLockedCode, padMemberId } from "@/lib/evv-codes
 import { buildUtahCsv, downloadCsv, isValidIso, type UtahExportLine } from "@/lib/utah-evv-export";
 import { reviewExceptions, type ReviewException } from "@/lib/records-review-rules";
 import {
-  saveRecordFields, saveManagerNote, toLocalInput, fromLocalInput, type AuditEntry,
+  saveManagerNote, type AuditEntry,
 } from "@/lib/records-edit";
-import { roundToQuarterHourISO } from "@/lib/time-rounding";
 import { formatPunchDateSpan, formatPunchRange, isLongOpenPunch, recordDurationMin, staffDisplayName } from "@/lib/record-duration";
 import { ResidentialDailyTab } from "@/components/residential/residential-daily-tab";
-import { TimeCorrectionReviewSection } from "@/components/records/time-correction-review-section";
+import { FixPunchForm } from "@/components/scheduler/time/fix-punch-form";
 import { RecordDetailSheet } from "@/components/records/record-detail-sheet";
 import { ManualTimesheetDialog } from "@/components/records/manual-timesheet-dialog";
 import { RecordsExportDialog, type ExportRow } from "@/components/records/records-export-dialog";
@@ -780,10 +779,6 @@ export function RecordsTab() {
         ))}
       </div>
 
-      {mode === "attention" && orgId && (
-        <TimeCorrectionReviewSection organizationId={orgId} />
-      )}
-
       {type === "hhs_daily" ? (
         <div className="rounded-lg border border-border bg-card p-3">
           <ResidentialDailyTab />
@@ -995,7 +990,7 @@ export function RecordsTab() {
                         </td>
                         <td className="px-3 py-2 font-mono text-xs">{r.service_type_code}</td>
                         <td className="px-3 py-2">{formatPunchDateSpan(r.corrected_clock_in ?? r.clock_in_timestamp, r.corrected_clock_out ?? r.clock_out_timestamp)}</td>
-                        <InlineTimeCell row={r} adminName={adminName} userId={user?.id ?? null} qc={qc} />
+                        <InlineTimeCell row={r} orgId={orgId} />
                         <td className={`px-3 py-2 tabular-nums font-semibold text-[var(--hive-text)] ${isLongOpenPunch(r.duration_min) ? "text-[var(--hive-danger-fg)]" : ""}`}>
                           {fmtDur(r.duration_min)}
                           {isLongOpenPunch(r.duration_min) && (
@@ -1136,78 +1131,18 @@ function ReasonBadge({ ex }: { ex: ReviewException }) {
 }
 
 // Inline quick-edit cells — clicking in lets an admin edit right in the
-// table without opening the full record detail sheet. Both call the exact
-// same save paths (src/lib/records-edit.ts) as record-detail-sheet.tsx, so
-// edits made here carry identical edited-by/edited-at (or manager-note-by/
-// manager-note-at) audit tracking. Fields that need a reason attached
-// (service code, exceptions, out-of-bounds, denial reason) are deliberately
-// NOT here — they stay behind the full detail view.
-function InlineTimeCell({
-  row, adminName, userId, qc,
-}: {
-  row: Derived;
-  adminName: string;
-  userId: string | null;
-  qc: ReturnType<typeof useQueryClient>;
-}) {
+// table without opening the full record detail sheet. The time cell is
+// "Fix this punch" (FixPunchForm, Scheduler › Time's fixPunch): an approved
+// correction with a required reason; the original punch is never changed.
+// The manager-note cell saves through src/lib/records-edit.ts like the sheet.
+function InlineTimeCell({ row, orgId }: { row: Derived; orgId: string | undefined }) {
   const [editing, setEditing] = useState(false);
-  const [inVal, setInVal] = useState("");
-  const [outVal, setOutVal] = useState("");
-
-  const mutation = useMutation({
-    mutationFn: () => {
-      const newIn = fromLocalInput(inVal) ?? row.clock_in_timestamp;
-      const newOut = fromLocalInput(outVal);
-      return saveRecordFields({
-        row,
-        updates: {
-          clock_in_timestamp: newIn,
-          clock_out_timestamp: newOut,
-          rounded_clock_in: roundToQuarterHourISO(newIn),
-          rounded_clock_out: newOut ? roundToQuarterHourISO(newOut) : null,
-          corrected_clock_in: newIn,
-          corrected_clock_out: newOut,
-          review_status: "approved",
-        },
-        adminName,
-        userId,
-      });
-    },
-    onSuccess: (result) => {
-      if (result) {
-        toast.success("Time updated. Edit tracked with your name and timestamp.");
-      } else {
-        toast.info("No changes to save.");
-      }
-      qc.invalidateQueries({ queryKey: ["records"] });
-      setEditing(false);
-    },
-    onError: (e) => toast.error((e as Error).message),
-  });
-
   const isEvv = isEvvLockedCode(row.service_type_code);
 
-  if (editing) {
+  if (editing && orgId) {
     return (
-      <td className="px-3 py-2" onClick={(e) => e.stopPropagation()}>
-        <div className="flex flex-col gap-1">
-          {isEvv && (
-            <div className="flex items-start gap-1 rounded border border-orange-300 bg-orange-50 px-2 py-1 text-[10px] text-orange-900 dark:border-orange-600 dark:bg-orange-950/40 dark:text-orange-200">
-              <AlertTriangle className="mt-0.5 h-3 w-3 shrink-0 text-orange-500" />
-              <span><span className="font-semibold">EVV record.</span> Changes here do not amend the UEVV transmission.</span>
-            </div>
-          )}
-          <Input type="datetime-local" value={inVal} onChange={(e) => setInVal(e.target.value)} className="h-7 text-xs" />
-          <Input type="datetime-local" value={outVal} onChange={(e) => setOutVal(e.target.value)} className="h-7 text-xs" />
-          <div className="flex gap-1">
-            <Button type="button" size="sm" className="h-6 px-2 text-[10px]" onClick={() => mutation.mutate()} disabled={mutation.isPending}>
-              Save
-            </Button>
-            <Button type="button" size="sm" variant="ghost" className="h-6 px-2 text-[10px]" onClick={() => setEditing(false)}>
-              Cancel
-            </Button>
-          </div>
-        </div>
+      <td className="min-w-[220px] px-3 py-2" onClick={(e) => e.stopPropagation()}>
+        <FixPunchForm orgId={orgId} punch={row} compact onDone={() => setEditing(false)} />
       </td>
     );
   }
@@ -1219,11 +1154,9 @@ function InlineTimeCell({
       className="cursor-text px-3 py-2 hover:bg-[var(--hive-hover)]"
       onClick={(e) => {
         e.stopPropagation();
-        setInVal(toLocalInput(row.clock_in_timestamp));
-        setOutVal(toLocalInput(row.clock_out_timestamp));
         setEditing(true);
       }}
-      title={isEvv ? "EVV record — click to edit (UEVV transmission won't be amended)" : "Click to edit clock in/out"}
+      title="Click to fix this punch (saved as a correction; the original stays on record)"
     >
       {formatPunchRange(inTs, outTs)}
       {isEvv && (

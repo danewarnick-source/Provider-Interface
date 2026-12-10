@@ -2,7 +2,7 @@
 
 Read this before planning or building anything. Update it at the end of every session ("update the roadmap and decisions, then commit"). Owner decisions are in `docs/decisions.md`.
 
-**Next up:** B7b (host away → coverage) is BUILT on `claude/busy-cray-w323d6`, not pushed (see `docs/scheduler-rebuild/PROGRESS.md`); Dane tests it on the preview once it is pushed. After that, the next Part B step in `docs/scheduler-rebuild/PART-B.md` (B8 is postponed). The repo is now `danewarnick-source/Provider-Interface` (use that name with `gh api`).
+**Next up:** B9 (Time) is built on branch `claude/busy-cray-w323d6` (not pushed): Scheduler › Time, admin punch fixes as approved corrections (never overwrite), Add a punch from Time and Needs you' Missed visit row, the Records overwrite paths and punch-fix section deleted. Awaiting the PR and Dane's check on the Vercel preview (`docs/scheduler-rebuild/PROGRESS.md` › B9). No DB change. B7b is live (PR #517).
 
 ## The vision (Dane, Nov 13, 2026)
 - **One platform for Utah DSPD providers, built for the admin side first.** Staff screens exist to feed admins clean records.
