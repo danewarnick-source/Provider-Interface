@@ -16,7 +16,8 @@ export type TimeOffRequest = {
   staff_id: string;
   start_date: string; // YYYY-MM-DD
   end_date: string;
-  type: "pto" | "sick" | "personal" | "unpaid" | "other";
+  /** host_away: recorded by an admin for a host home's host (B7b), never requested. */
+  type: "pto" | "sick" | "personal" | "unpaid" | "other" | "host_away";
   note: string | null;
   status: "pending" | "approved" | "denied" | "cancelled";
   decided_by: string | null;
