@@ -1,7 +1,7 @@
 // The Needs you row (B5): its kinds, tags, urgency and order. Pure. Rows are
 // built by needs-list.ts and drawn by components/scheduler/needs/. Most urgent
 // first: tier 0 (red: call-outs, late and missed clock-ins, coverage gaps at
-// homes, 1:1 not covered, expired cards, 1056 Act now), then tier 1 (open shifts, claims, swaps,
+// homes, host away, 1:1 not covered, expired cards, 1056 Act now), then tier 1 (open shifts, claims, swaps,
 // shifts left uncovered by time off, 1056 Watch), then tier 2 (time off,
 // punch fixes, cards expiring, overtime). Within a tier, the earliest first.
 import type { EscalationView } from "./escalation-view.ts";
@@ -14,6 +14,7 @@ export type NeedKind =
   | "late"
   | "missed"
   | "coverage_gap"
+  | "host_away"
   | "one_to_one"
   | "open"
   | "claim"
@@ -31,6 +32,7 @@ export const NEED_TAG: Record<NeedKind, string> = {
   late: "Late clock-in",
   missed: "Missed visit",
   coverage_gap: "Coverage gap",
+  host_away: "Host away",
   one_to_one: "1:1 not covered",
   open: "Open shift",
   claim: "Claim",
@@ -79,6 +81,12 @@ export type NeedItem = {
   clientId?: string;
   /** Coverage gap: the short stretch (opens the gap dialog). */
   gap?: Gap;
+  /**
+   * Host away (B7b): the host home; whether days still need coverage shifts,
+   * whether "They'll stay somewhere else" applies (no coverage set up yet), and
+   * coverage shifts outside the away days to cancel. refId = the time off.
+   */
+  hostAway?: { teamId: string; addShifts: boolean; elsewhere: boolean; cancel: string[] };
   /** Call-out / open / 1:1: the escalation ladder (escalation-needs.server.ts). */
   escalation?: EscalationView & { canStart: boolean };
 };
