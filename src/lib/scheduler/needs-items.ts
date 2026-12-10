@@ -2,7 +2,7 @@
 // built by needs-list.ts and drawn by components/scheduler/needs/. Most urgent
 // first: tier 0 (red: call-outs, late and missed clock-ins, coverage gaps at
 // homes, host away, 1:1 not covered, expired cards, 1056 Act now), then tier 1 (open shifts, claims, swaps,
-// shifts left uncovered by time off, 1056 Watch), then tier 2 (time off,
+// give-aways, shifts left uncovered by time off, 1056 Watch), then tier 2 (time off,
 // punch fixes, cards expiring, overtime). Within a tier, the earliest first.
 import type { EscalationView } from "./escalation-view.ts";
 import type { Approval } from "./needs-approvers.ts";
@@ -19,6 +19,7 @@ export type NeedKind =
   | "open"
   | "claim"
   | "swap"
+  | "give_away"
   | "timeoff"
   | "uncovered"
   | "punch_fix"
@@ -37,6 +38,7 @@ export const NEED_TAG: Record<NeedKind, string> = {
   open: "Open shift",
   claim: "Claim",
   swap: "Swap",
+  give_away: "Give-away",
   timeoff: "Time off",
   uncovered: "Uncovered after time off",
   punch_fix: "Punch fix",
@@ -63,13 +65,15 @@ export type NeedItem = {
   why: string;
   shiftId?: string;
   staffId?: string;
-  /** The call-out, swap, time-off or timesheet row the action acts on. */
+  /** The call-out, swap, give-away, time-off or timesheet row the action acts on. */
   refId?: string;
   /** Late / missed: the person's phone, when the viewer may see it. */
   phone?: string | null;
   /** Late / missed: when they were asked to fix their punch. Card: when reminded. */
   askedAt?: string | null;
-  /** Claim, swap, time off, punch fix: may this viewer decide it? */
+  /** Give-away (B13): only part of the shift is given away (Split), else the whole shift. */
+  part?: boolean;
+  /** Claim, swap, give-away, time off, punch fix: may this viewer decide it? */
   approve?: Approval;
   /** Open shift / 1:1: people it was offered to (0 = not offered yet). */
   offered?: number;
@@ -108,6 +112,7 @@ const PLURAL: Partial<Record<NeedKind, string>> = {
   open: "Open shifts",
   claim: "Claims",
   swap: "Swaps",
+  give_away: "Give-aways",
   punch_fix: "Punch fixes",
   card_expired: "Cards expired",
   card_expiring: "Cards expiring",

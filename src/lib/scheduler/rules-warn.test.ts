@@ -95,12 +95,62 @@ test("time-window requirement ('7-9 a.m.: 1 med-trained') is checked through Evi
   assert.ok(has(run(slot, expired), "window_qualification"));
 });
 
-test("outside the availability a person gave warns", () => {
-  const avail = { 3: [["12:00", "18:00"]] as const };
-  assert.ok(has(run(shift(), ctx({ staff: { availability: avail } })), "outside_availability", "warn"));
-  const inside = { 3: [["08:00", "12:00"]] as const };
-  assert.ok(!has(run(shift(), ctx({ staff: { availability: inside } })), "outside_availability"));
+test("availability: an unavailable weekday or off weekend warns, and so does going past their max hours", () => {
+  const none = { unavailableWeekdays: [], offWeekendStart: null, maxHoursWeek: null };
+  const wed = { ...none, unavailableWeekdays: [3] };
+  const f = run(shift(), ctx({ staff: { availability: wed } })).find(
+    (x) => x.rule === "outside_availability",
+  );
+  assert.ok(f && f.level === "warn" && /Wednesdays unavailable/.test(f.message));
+  assert.ok(
+    !has(
+      run(shift(), ctx({ staff: { availability: { ...none, unavailableWeekdays: [2] } } })),
+      "outside_availability",
+    ),
+  );
   assert.ok(!has(run(shift(), ctx()), "outside_availability"));
+  const sat = addDaysKey(DAY, 3);
+  const weekend = shift({ startsAt: at(8, 0, sat), endsAt: at(12, 0, sat) });
+  assert.ok(
+    has(
+      run(weekend, ctx({ staff: { availability: { ...none, offWeekendStart: sat } } })),
+      "outside_availability",
+      "warn",
+    ),
+  );
+  assert.ok(
+    !has(
+      run(
+        weekend,
+        ctx({ staff: { availability: { ...none, offWeekendStart: addDaysKey(sat, 7) } } }),
+      ),
+      "outside_availability",
+    ),
+  );
+  const other = shift({
+    id: "o",
+    startsAt: at(8, 0, addDaysKey(DAY, -1)),
+    endsAt: at(20, 0, addDaysKey(DAY, -1)),
+  });
+  const capped = ctx({ shifts: [other], staff: { availability: { ...none, maxHoursWeek: 12 } } });
+  assert.ok(has(run(shift(), capped), "over_max_hours", "warn"));
+  assert.ok(
+    !has(
+      run(
+        shift(),
+        ctx({ shifts: [other], staff: { availability: { ...none, maxHoursWeek: 40 } } }),
+      ),
+      "over_max_hours",
+    ),
+  );
+  const off = ctx({
+    shifts: [other],
+    staff: { availability: { ...wed, maxHoursWeek: 12 } },
+    settings: { rules: { avail: "off" } },
+  });
+  assert.ok(
+    !has(run(shift(), off), "over_max_hours") && !has(run(shift(), off), "outside_availability"),
+  );
 });
 
 test("agency hours cap and days in a row use the agency's numbers", () => {

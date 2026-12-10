@@ -1,20 +1,23 @@
-// The team member phone (B12, My Schedule): which shift Today shows, which
-// buttons a shift gets, who else is on, the open-shift pay estimate, the
-// call-out reasons, the card alert line and the on-this-phone "Pass" list.
+// The team member phone (B12, My Schedule; the Requests and Me tabs are B13):
+// which shift Today shows, which buttons a shift gets, who else is on, the
+// open-shift pay estimate, the call-out reasons, the card alert line and the
+// on-this-phone "Pass" list.
 // Pure. Called by components/scheduler/phone/* and phone.functions.ts; the
 // "can this shift exist?" rules stay in rules.ts.
 import { addDaysKey, daysBetween, parseLocalDate, weekdayOf } from "./time.ts";
 
-export type PhoneTab = "today" | "schedule" | "open";
+export type PhoneTab = "today" | "schedule" | "open" | "requests" | "me";
 export const PHONE_TABS: ReadonlyArray<{ key: PhoneTab; label: string }> = [
   { key: "today", label: "Today" },
   { key: "schedule", label: "Schedule" },
   { key: "open", label: "Open shifts" },
+  { key: "requests", label: "Requests" },
+  { key: "me", label: "Me" },
 ];
 
 /** The tab in the URL; anything unknown is Today. */
 export function phoneTab(v: unknown): PhoneTab {
-  return v === "schedule" || v === "open" ? v : "today";
+  return v === "schedule" || v === "open" || v === "requests" || v === "me" ? v : "today";
 }
 
 /** One of the team member's own published shifts, as the phone shows it. */

@@ -46,6 +46,10 @@ export type NeedsInput = {
     from_staff_id: string;
     to_staff_id: string | null;
     note: string | null;
+    /** swap (to a named coworker, after they accept) | give_away (B13). */
+    kind?: string;
+    part_starts_at?: string | null;
+    part_ends_at?: string | null;
   }>;
   timeOff: ReadonlyArray<{
     id: string;
@@ -69,6 +73,8 @@ export type NeedsInput = {
     corrected_clock_out: string | null;
     edit_reason: string | null;
     override_reason: string | null;
+    /** Manual_Entry with no fix: a missed punch the team member added (B13). */
+    shift_entry_type?: string | null;
   }>;
   cards: readonly CardFinding[];
   outlook: ReadonlyArray<{ clientId: string; code: string; unit: string; outlook: Outlook }>;
@@ -109,6 +115,12 @@ export function punchFixRows(i: NeedsInput, name: Namer): NeedItem[] {
         ? `clock-out to ${clock(p.corrected_clock_out)}`
         : null,
     ].filter(Boolean);
+    const added = p.shift_entry_type === "Manual_Entry" && !parts.length;
+    const asks = added
+      ? `Added a missed punch, ${clock(p.clock_in_timestamp)}–${clock(p.clock_out_timestamp)}`
+      : parts.length
+        ? `Asks to set ${parts.join(" and ")}`
+        : "Asks for a time correction";
     out.push({
       key: `punch_fix:${p.id}`,
       kind: "punch_fix",
@@ -116,7 +128,7 @@ export function punchFixRows(i: NeedsInput, name: Namer): NeedItem[] {
       tier: 2,
       at: p.clock_in_timestamp,
       title: `${name(p.staff_id)} · ${fmtDay(dayKey(p.clock_in_timestamp))} · ${(p.client_id && i.clients.get(p.client_id)?.name) || "Client"} ${p.service_type_code.toUpperCase()}`,
-      why: `${parts.length ? `Asks to set ${parts.join(" and ")}` : "Asks for a time correction"}${p.edit_reason ? `: “${p.edit_reason}”` : "."}${p.override_reason ? ` Clock-in reason: “${p.override_reason}”.` : ""}`,
+      why: `${asks}${p.edit_reason ? `: “${p.edit_reason}”` : "."}${p.override_reason ? ` Clock-in reason: “${p.override_reason}”.` : ""}`,
       staffId: p.staff_id,
       refId: p.id,
       approve: i.viewer.canEditTimesheets

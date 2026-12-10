@@ -2,12 +2,9 @@
 // Denver datetime-local round trip, the punch checks and history in words.
 import test from "node:test";
 import assert from "node:assert/strict";
+import { addedEntry, correctionEntry, historyLines, ruleNotes } from "./punch-history.ts";
 import {
-  ruleNotes,
-  addedEntry,
-  correctionEntry,
   fromDenverInput,
-  historyLines,
   matchesFilter,
   punchHours,
   punchPills,

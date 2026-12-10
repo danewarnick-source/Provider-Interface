@@ -34,7 +34,8 @@ import {
   type AuditEntry,
 } from "@/lib/records-edit";
 import { FixPunchForm } from "@/components/scheduler/time/fix-punch-form";
-import { historyLines, fmtStamp } from "@/lib/scheduler/time-punches";
+import { historyLines } from "@/lib/scheduler/punch-history";
+import { fmtStamp } from "@/lib/scheduler/time-punches";
 
 export type { AuditEntry };
 

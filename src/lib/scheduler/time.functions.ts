@@ -22,7 +22,8 @@ import { requireCategory } from "@/lib/access/require";
 import { padMemberId } from "@/lib/evv-codes";
 import { checkShiftRows, SHIFT_COLUMNS, type ShiftRowIn } from "@/lib/scheduler/shift-guard.server";
 import { loadStaffNames } from "@/lib/scheduler/staff-lookup";
-import { addedEntry, correctionEntry, punchProblem, ruleNotes } from "@/lib/scheduler/time-punches";
+import { addedEntry, correctionEntry, ruleNotes } from "@/lib/scheduler/punch-history";
+import { punchProblem } from "@/lib/scheduler/time-punches";
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Db = any;

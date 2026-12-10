@@ -25,6 +25,7 @@ Every fact has exactly one owner: one table (or column) and one lib file that re
 | Staff requirements, proof, renewals | `evidence_items`, `evidence_files` | `src/lib/evidence/`, `src/lib/evidence.functions.ts` |
 | Hours worked / EVV | `evv_timesheets` | `src/lib/billing-units.ts`, EVV lib |
 | Scheduled work | `scheduled_shifts` | `src/lib/scheduler/` |
+| When a team member can work (days off, every other weekend, max hours a week) | `staff_availability` (one row per person; owned by Team members, set by the person on My Schedule › Requests) | `src/lib/scheduler/availability.ts`, `availability.functions.ts` (read by the rules through `rule-staff-facts.server.ts`) |
 | Shift notes and daily notes | `daily_logs` | `src/lib/daily-log-*.ts` |
 | Incidents | `incident_reports` | `src/lib/incidents.functions.ts` |
 | Progress summaries | `client_progress_summaries` | `src/lib/progress-summar*` |

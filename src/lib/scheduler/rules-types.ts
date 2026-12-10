@@ -1,6 +1,7 @@
 // Types for the scheduler rule engine (rules.ts). Plain data in, findings out:
 // nothing here touches the database. Callers (server functions, S4+) load the
 // facts and build a RuleContext; the rules only read it.
+import type { Availability } from "./availability.ts";
 
 /** "reason" = the action may go ahead only with a typed reason (Decision 4). */
 export type Level = "block" | "reason" | "warn";
@@ -196,8 +197,8 @@ export type StaffFacts = {
   outsideHours?: Readonly<Record<string, number>>;
   /** Approved time off as [startYmd, endYmd] inclusive. */
   timeOff: ReadonlyArray<readonly [string, string]>;
-  /** Weekly availability windows by weekday 0=Sun, HH:MM; empty/undefined = open. */
-  availability?: Readonly<Record<number, ReadonlyArray<readonly [string, string]>>>;
+  /** Standing availability (staff_availability, availability.ts); undefined = none given. */
+  availability?: Availability;
   /** Last day the person was the staff of a home in own residence (respite RP2). */
   householdUnder14?: number;
   /** HHS/PPS host staff (ELS rule). */

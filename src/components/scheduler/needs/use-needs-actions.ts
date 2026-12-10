@@ -5,7 +5,7 @@
 // detail) opens the reason dialog and runs again with what was typed. Host
 // away rows (B7b) add coverage shifts, record "staying elsewhere" or cancel
 // coverage outside changed dates. Scheduler › Time (B9) uses the punch-fix
-// pair (approveFix, moreDetail) too.
+// pair (approveFix, moreDetail) too. Give-aways (B13) are split or kept.
 import { useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
@@ -18,6 +18,7 @@ import { approveSwap, decideTimeOff, denySwap } from "@/lib/scheduler/requests.f
 import { cancelShift } from "@/lib/scheduler/scheduler.functions";
 import { startEscalation, stopEscalation } from "@/lib/scheduler/escalation.functions";
 import { addHostCoverage, hostStaysElsewhere } from "@/lib/scheduler/host-away.functions";
+import { keepGiveAwayRequest, splitGiveAwayRequest } from "@/lib/scheduler/give-away.functions";
 
 const NEED_REASON = "Add a reason to go ahead:";
 
@@ -50,6 +51,8 @@ export function useNeedsActions(orgId: string) {
     stopEscalation: useServerFn(stopEscalation),
     hostCover: useServerFn(addHostCoverage),
     hostElsewhere: useServerFn(hostStaysElsewhere),
+    giveSplit: useServerFn(splitGiveAwayRequest),
+    giveKeep: useServerFn(keepGiveAwayRequest),
   };
   const org = orgId;
 
@@ -105,6 +108,19 @@ export function useNeedsActions(orgId: string) {
         key,
         () => fns.swapNo({ data: { organization_id: org, request_id: id } }),
         () => "Swap not approved",
+      ),
+    giveSplit: (key: string, id: string, part: boolean) =>
+      run(
+        key,
+        () => fns.giveSplit({ data: { organization_id: org, request_id: id } }),
+        (r) =>
+          `${part ? "Split · the part is open" : "The shift is open"}${r.offered ? ` and offered to ${r.offered}` : ""}`,
+      ),
+    giveKeep: (key: string, id: string) =>
+      run(
+        key,
+        () => fns.giveKeep({ data: { organization_id: org, request_id: id } }),
+        () => "Kept",
       ),
     timeOff: (key: string, id: string, approve: boolean) =>
       run(

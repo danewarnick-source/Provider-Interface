@@ -97,7 +97,7 @@ export const askPunchFix = createServerFn({ method: "POST" })
       ...ASK_PUNCH,
       urgency: "normal",
       ...text,
-      link_to: "/dashboard/my-time-corrections",
+      link_to: "/dashboard/schedule?tab=me",
       related_id: shift.id,
     });
     if (!sent) throw new Error("The notice wasn't sent. Try again, or call them.");

@@ -1,9 +1,11 @@
 // Team member facts for the rule engine: identity, age, membership, approved
-// time off, Evidence (what qualificationsOnDate reads) and the homes they're
+// time off, availability (staff_availability, B13), Evidence (what
+// qualificationsOnDate reads) and the homes they're
 // signed off to work alone at (new_hire_signoffs). Called by
 // rule-context.server.ts, and by open-shifts.functions.ts to decide who is
 // offered a van shift. Runs as the calling user (RLS applies).
 import { ageOn } from "../team-members/badges.ts";
+import { availabilityOf } from "./availability.ts";
 import type { QualEvidence, StaffFacts } from "./rules-types.ts";
 import { dayKey } from "./time.ts";
 
@@ -68,7 +70,7 @@ export async function loadStaff(
   firstDay: Record<string, string>,
 ) {
   if (!ids.length) return { staff: {}, evidence: {}, signedOffHomes: {} };
-  const [profiles, members, timeOff, evidence, signoffs] = await Promise.all([
+  const [profiles, members, timeOff, evidence, signoffs, availability] = await Promise.all([
     rows<{
       id: string;
       full_name: string | null;
@@ -106,6 +108,18 @@ export async function loadStaff(
         .is("ended_at", null)
         .in("staff_id", ids),
     ),
+    rows<{
+      staff_id: string;
+      unavailable_weekdays: number[] | null;
+      off_weekend_start: string | null;
+      max_hours_week: number | null;
+    }>(
+      db
+        .from("staff_availability")
+        .select("staff_id, unavailable_weekdays, off_weekend_start, max_hours_week")
+        .eq("organization_id", orgId)
+        .in("staff_id", ids),
+    ),
   ]);
   const signedOffHomes: Record<string, string[]> = {};
   for (const r of signoffs) (signedOffHomes[r.staff_id] ??= []).push(r.team_id);
@@ -121,6 +135,8 @@ export async function loadStaff(
         .filter((t) => t.staff_id === p.id)
         .map((t) => [t.start_date, t.end_date] as const),
     };
+    const avail = availability.find((a) => a.staff_id === p.id);
+    if (avail) staff[p.id]!.availability = availabilityOf(avail);
   }
   return { staff, evidence, signedOffHomes };
 }

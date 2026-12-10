@@ -76,7 +76,6 @@ import {
 } from "@/lib/staff-phone-chrome";
 import { NectarTaskCenter } from "@/components/nectar/nectar-task-center";
 import { NectarSearchBar } from "@/components/nectar/nectar-search-bar";
-import { Clock } from "lucide-react";
 import { FeatureLockedRoute, UpgradeGate } from "@/components/upgrade-gate";
 import { OrgSwitcher, DemoBadge, DemoOrgBanner } from "@/components/org-switcher";
 import { useQuery } from "@tanstack/react-query";
@@ -238,12 +237,6 @@ const STAFF_NAV: NavItem[] = [
     to: "/dashboard/my-historical-records",
     label: "Historical Records",
     icon: Archive,
-    feature: "evv_timesheets",
-  },
-  {
-    to: "/dashboard/my-time-corrections",
-    label: "My Time Corrections",
-    icon: Clock,
     feature: "evv_timesheets",
   },
   { to: "/dashboard/ask-nectar", label: "Nectar", icon: Sparkles, feature: "nectar" },

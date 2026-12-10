@@ -1,6 +1,6 @@
 # B13 plan: Phone — Requests and Me
 
-Status: **approved Dec 10, 2026, yes to all 5.** Applied: `20261210221834_scheduler_availability_and_give_aways`. Phase B after merge: `20261210221900_scheduler_b_drop_open_swap_read`. Spec: `docs/demos/scheduler.html` › Team member phone › Requests, Me. Step text: PART-B.md › B13.
+Status: **approved Dec 10, 2026, yes to all 5; built Dec 10 (branch `claude/busy-cray-w323d6`, see PROGRESS.md › B13).** Applied: `20261210221834_scheduler_availability_and_give_aways`. Phase B after merge: `20261210221900_scheduler_b_drop_open_swap_read`. Spec: `docs/demos/scheduler.html` › Team member phone › Requests, Me. Step text: PART-B.md › B13.
 
 ## 1. Job
 A team member handles time off, availability, give-aways, swaps and their own punches from the phone, without calling the office.

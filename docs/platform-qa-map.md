@@ -77,7 +77,7 @@
 |-------|------|--------|----------|-----|
 | timeclock | dashboard.timeclock.tsx | WIRED (prior audit) | — | — |
 | scheduler | dashboard.scheduler.tsx | WIRED (prior audit) | — | — |
-| schedule | dashboard.schedule.tsx | WIRED (B12 rebuild) | `scheduled_shifts` SELECT (`use-my-shifts`); `confirmMyShifts`, `whoElseOn`, `myCardAlerts` (phone.functions.ts); `callOutOfShift`; `listOpenShifts` / `claimOpenShift` | — |
+| schedule | dashboard.schedule.tsx | WIRED (B12 + B13 rebuild) | `scheduled_shifts` SELECT (`use-my-shifts`); `confirmMyShifts`, `whoElseOn`, `myCardAlerts` (phone.functions.ts); `callOutOfShift`; `listOpenShifts` / `claimOpenShift`; Requests: `time_off_requests` INSERT/cancel (requests.ts), `previewTimeOff` / `myRequests` / `myClientNames` (phone-requests.functions.ts), `saveMyAvailability`, `askSwap` / `giveAwayShift` / `swapCoworkers`, `respondToSwapRequest`; Me: `evv_timesheets` SELECT own, `fixMyPunch` / `addMissedPunch`, `evidence_items`/`evidence_files` SELECT | — |
 | schedule-preview | dashboard.schedule-preview.tsx | REDIRECT | → `/dashboard/scheduler` | Legacy redirect |
 | scheduling | dashboard.scheduling.tsx | REDIRECT | → `/dashboard/scheduler` | Legacy redirect |
 | shift.$shiftId | dashboard.shift.$shiftId.tsx | PARTIAL | `evv_timesheets` INSERT/UPDATE (clock in/out); `shift_reports` INSERT; `shift_callouts` INSERT | **Callout SMS/voice channels explicitly simulated** (lines 563-585, disclosed at line 668); `scheduled_shifts` fetch has no org or staff filter (RLS-only); multiple `as any`/`as never` casts on tables not in generated types |

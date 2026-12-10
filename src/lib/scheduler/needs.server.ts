@@ -134,16 +134,18 @@ export async function loadNeeds(
     rows(
       db
         .from("shift_swap_requests")
-        .select("id, shift_id, from_staff_id, to_staff_id, note")
+        .select(
+          "id, shift_id, from_staff_id, to_staff_id, note, kind, part_starts_at, part_ends_at",
+        )
         .eq("organization_id", org)
         .eq("status", "pending")
-        .eq("partner_status", "accepted"),
+        .or("partner_status.eq.accepted,kind.eq.give_away"),
     ),
     rows(
       db
         .from("evv_timesheets")
         .select(
-          "id, staff_id, client_id, service_type_code, clock_in_timestamp, clock_out_timestamp, corrected_clock_in, corrected_clock_out, edit_reason, override_reason",
+          "id, staff_id, client_id, service_type_code, clock_in_timestamp, clock_out_timestamp, corrected_clock_in, corrected_clock_out, edit_reason, override_reason, shift_entry_type",
         )
         .eq("organization_id", org)
         .eq("review_status", "needs_review")

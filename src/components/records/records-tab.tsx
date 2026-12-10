@@ -833,7 +833,6 @@ export function RecordsTab() {
             <div className="flex flex-wrap items-center gap-2">
               {orgId && (
                 <ManualTimesheetDialog
-                  mode="admin"
                   organizationId={orgId}
                   staffOptions={staffOptionsQ.data ?? []}
                 />
