@@ -391,7 +391,7 @@ export const setSourceIgnoreState = createServerFn({ method: "POST" })
 
     const { error: uErr } = await supabase
       .from("nectar_documents")
-      .update({ metadata: nextMeta as Json })
+      .update({ metadata: nextMeta as NonNullable<Json> })
       .eq("id", data.documentId);
     if (uErr) throw new Error(uErr.message);
 
@@ -1495,7 +1495,7 @@ export const startRequirementsDraft = createServerFn({ method: "POST" })
       const nextMeta = { ...meta, policy_summary: bullets, policy_summary_at: new Date().toISOString() };
       const { error: updErr } = await supabase
         .from("nectar_documents")
-        .update({ metadata: nextMeta as unknown as Json })
+        .update({ metadata: nextMeta as unknown as NonNullable<Json> })
         .eq("id", doc.id);
       if (updErr) throw new Error(updErr.message);
       return {
@@ -1546,9 +1546,9 @@ export const startRequirementsDraft = createServerFn({ method: "POST" })
         status: "extracting",
         total_chunks: ranges.length,
         processed_chunks: 0,
-        chunk_ranges: ranges as unknown as Json,
-        extracted_items: [] as unknown as Json,
-        chunk_failures: [] as unknown as Json,
+        chunk_ranges: ranges as unknown as Json[],
+        extracted_items: [] as unknown as Json[],
+        chunk_failures: [] as unknown as Json[],
       })
       .select("id")
       .single();
@@ -1721,8 +1721,8 @@ export const processDraftChunk = createServerFn({ method: "POST" })
         processed_chunks: nextProcessed,
         processed_indices: [...priorIndices, data.chunkIndex],
         chunk_durations_ms: [...priorDurations, durationMs],
-        extracted_items: [...priorItems, ...items] as unknown as Json,
-        chunk_failures: [...priorFailures, ...failures] as unknown as Json,
+        extracted_items: [...priorItems, ...items] as unknown as Json[],
+        chunk_failures: [...priorFailures, ...failures] as unknown as Json[],
       })
       .eq("id", data.jobId);
     if (updErr) throw new Error(`Failed to persist chunk result: ${updErr.message}`);

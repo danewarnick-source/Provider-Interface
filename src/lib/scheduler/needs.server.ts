@@ -5,7 +5,8 @@
 // notifications (needs-notices.server.ts, service role, after the caller's
 // scheduling check). Called by loadNeedsYou (needs.functions.ts) for the page,
 // the board banner and the menu count. Coverage gaps at homes (B7) come from
-// coverage-load.ts over the same shifts, today through the end of next week.
+// coverage-load.ts over the same shifts, today through the end of next week;
+// host away rows (B7b) from the host homes' coverage shifts (host-away.server.ts).
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Database } from "@/integrations/supabase/types";
 import { hasCategory } from "@/lib/access/can";
@@ -22,6 +23,7 @@ import { loadStaffEvidence, rows } from "@/lib/scheduler/rule-staff-facts.server
 import { addDaysKey, dayKey, daysBetween, parseLocalDate } from "@/lib/scheduler/time";
 import { homesCoverage, loadCoverageData } from "@/lib/scheduler/coverage-load";
 import { allGaps } from "@/lib/scheduler/coverage";
+import { loadCoverageShifts } from "@/lib/scheduler/host-away.server";
 
 type Db = SupabaseClient<Database>;
 
@@ -124,7 +126,7 @@ export async function loadNeeds(
     rows(
       db
         .from("time_off_requests")
-        .select("id, staff_id, start_date, end_date, type, note, status")
+        .select("id, staff_id, start_date, end_date, type, note, status, coverage")
         .eq("organization_id", org)
         .in("status", ["pending", "approved"])
         .gte("end_date", today),
@@ -173,7 +175,8 @@ export async function loadNeeds(
     .map((t) => t.end_date)
     .sort()
     .at(-1);
-  const [byId, byStaff] = await Promise.all([
+  const hostHomes = teams.filter((t) => t.team_type === "host_home");
+  const [byId, byStaff, coverageShifts] = await Promise.all([
     missing.length
       ? rows(db.from("scheduled_shifts").select(NEED_SHIFT_COLUMNS).in("id", missing))
       : [],
@@ -189,6 +192,11 @@ export async function loadNeeds(
             .lt("starts_at", iso(addDaysKey(offTo, 1))),
         )
       : [],
+    loadCoverageShifts(
+      db,
+      org,
+      hostHomes.map((t) => t.id),
+    ),
   ]);
   const all = new Map<string, BoardShift>();
   for (const s of [...shifts, ...byId, ...byStaff]) all.set(s.id, s as BoardShift);
@@ -244,6 +252,8 @@ export async function loadNeeds(
   return buildNeeds({
     now,
     gaps,
+    hostHomes,
+    coverageShifts,
     week: win.week,
     openUntil: win.until,
     viewer: {

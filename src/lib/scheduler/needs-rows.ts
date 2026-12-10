@@ -8,6 +8,7 @@ import type { ApprovalHome } from "./needs-approvers.ts";
 import type { CardFinding } from "./needs-cards.ts";
 import type { NeedItem } from "./needs-items.ts";
 import type { Gap } from "./coverage.ts";
+import type { AwayHome, AwayShift } from "./host-away.ts";
 import { dayKey } from "./time.ts";
 
 export type NeedsViewer = {
@@ -54,6 +55,8 @@ export type NeedsInput = {
     type: string;
     note: string | null;
     status: string;
+    /** Host away (B7b): 'shifts' | 'elsewhere' | null. */
+    coverage?: string | null;
   }>;
   punchFixes: ReadonlyArray<{
     id: string;
@@ -78,6 +81,9 @@ export type NeedsInput = {
   reminded: ReadonlyMap<string, string>;
   /** Coverage gaps at homes, today through the end of next week (B7). */
   gaps?: readonly Gap[];
+  /** Host homes with their lead, and their coverage shifts from today on (B7b). */
+  hostHomes?: readonly AwayHome[];
+  coverageShifts?: readonly AwayShift[];
 };
 
 export type Namer = (id: string | null) => string;

@@ -100,7 +100,7 @@ export const createFunctionalityReport = createServerFn({ method: "POST" })
       source: data.source,
       screen: data.screen ?? null,
       description: data.description,
-      technical_context: stripPhi(data.technical_context ?? {}) as Json,
+      technical_context: stripPhi(data.technical_context ?? {}) as NonNullable<Json>,
     });
     if (error) throw error;
     return { ok: true };

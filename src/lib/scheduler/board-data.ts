@@ -2,7 +2,7 @@
 // signed-in user (RLS applies). loadBoardData: clients, homes (teams), active
 // team members (organization_members, then profiles: two queries joined here,
 // never an embed), shifts in range, each client's 1056 codes, caseloads, time
-// off, shift types (B2 Settings), the overtime threshold and what coverage at
+// off (with host away coverage, B7b), shift types (B2 Settings), the overtime threshold and what coverage at
 // the homes reads (coverage-load.ts, B7). The 1056 outlook loads in
 // auth-outlook-load.ts.
 import { supabase } from "@/integrations/supabase/client";
@@ -17,10 +17,13 @@ export type BoardCode = {
   service_end_date: string | null;
 };
 export type BoardTimeOff = {
+  id: string;
   staff_id: string;
   start_date: string;
   end_date: string;
   status: string;
+  /** Host away (B7b): 'shifts' | 'elsewhere' | null. */
+  coverage: string | null;
 };
 export type BoardShiftType = {
   key: string | null;
@@ -74,7 +77,7 @@ export async function loadBoardData(orgId: string, range: BoardRange): Promise<B
         .is("deleted_at", null),
       supabase
         .from("teams")
-        .select("id, team_name, team_type")
+        .select("id, team_name, team_type, manager_id")
         .eq("organization_id", org)
         .eq("active", true)
         .order("team_name"),
@@ -98,7 +101,7 @@ export async function loadBoardData(orgId: string, range: BoardRange): Promise<B
       supabase.from("staff_assignments").select("staff_id, client_id").eq("organization_id", org),
       supabase
         .from("time_off_requests")
-        .select("staff_id, start_date, end_date, status")
+        .select("id, staff_id, start_date, end_date, status, coverage")
         .eq("organization_id", org)
         .in("status", ["approved", "pending"])
         .lte("start_date", range.to)

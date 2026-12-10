@@ -2,7 +2,9 @@
 // refreshes Needs you and the board; errors show their one line. A server
 // answer that needs a reason ("Add a reason to go ahead: …", from the rule
 // engine on a swap) or an action that takes one (Didn't happen, Ask for more
-// detail) opens the reason dialog and runs again with what was typed.
+// detail) opens the reason dialog and runs again with what was typed. Host
+// away rows (B7b) add coverage shifts, record "staying elsewhere" or cancel
+// coverage outside changed dates.
 import { useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
@@ -14,6 +16,7 @@ import { reviewPunchFix } from "@/lib/scheduler/punch-review.functions";
 import { approveSwap, decideTimeOff, denySwap } from "@/lib/scheduler/requests.functions";
 import { cancelShift } from "@/lib/scheduler/scheduler.functions";
 import { startEscalation, stopEscalation } from "@/lib/scheduler/escalation.functions";
+import { addHostCoverage, hostStaysElsewhere } from "@/lib/scheduler/host-away.functions";
 
 const NEED_REASON = "Add a reason to go ahead:";
 
@@ -23,6 +26,8 @@ export type ReasonAsk = {
   action: string;
   run: (reason: string) => Promise<boolean>;
 };
+
+type HostAwayRef = { teamId: string; timeOffId: string };
 
 const errText = (e: unknown) => (e instanceof Error ? e.message : "That didn't save. Try again.");
 
@@ -42,6 +47,8 @@ export function useNeedsActions(orgId: string) {
     punch: useServerFn(reviewPunchFix),
     escalate: useServerFn(startEscalation),
     stopEscalation: useServerFn(stopEscalation),
+    hostCover: useServerFn(addHostCoverage),
+    hostElsewhere: useServerFn(hostStaysElsewhere),
   };
   const org = orgId;
 
@@ -120,6 +127,37 @@ export function useNeedsActions(orgId: string) {
         key,
         () => fns.stopEscalation({ data: { organization_id: org, shift_id: shiftId } }),
         () => "Escalation stopped",
+      ),
+    addCoverage: (key: string, h: HostAwayRef) =>
+      run(
+        key,
+        () =>
+          fns.hostCover({
+            data: { organization_id: org, team_id: h.teamId, time_off_id: h.timeOffId },
+          }),
+        (r) => `Added ${r.shifts} coverage shift${r.shifts === 1 ? "" : "s"} and offered them`,
+      ),
+    staysElsewhere: (key: string, h: HostAwayRef) =>
+      run(
+        key,
+        () =>
+          fns.hostElsewhere({
+            data: { organization_id: org, team_id: h.teamId, time_off_id: h.timeOffId },
+          }),
+        () => "Saved: they stay somewhere else. Nothing to schedule.",
+      ),
+    /** Cancel these (host away dates changed): the board's cancel, one by one; kept on record. */
+    cancelCoverage: (key: string, ids: string[]) =>
+      run(
+        key,
+        async () => {
+          for (const id of ids)
+            await fns.cancel({
+              data: { id, organization_id: org, cancel_reason: "Host no longer away that day" },
+            });
+          return ids.length;
+        },
+        (n) => `Cancelled ${n} shift${n === 1 ? "" : "s"} (kept on record)`,
       ),
     approveFix: (key: string, id: string) =>
       run(

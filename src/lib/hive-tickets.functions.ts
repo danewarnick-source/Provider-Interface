@@ -88,7 +88,7 @@ export async function reportPlatformEvent(input: {
       const { error: updateErr } = await supabaseAdmin
         .from("hive_platform_tickets")
         .update({
-          audit: [...prevAudit, entry] as unknown as Json,
+          audit: [...prevAudit, entry] as unknown as Json[],
           affected_orgs: distinctOrgBumped
             ? (existing.affected_orgs as number) + 1
             : (existing.affected_orgs as number),
@@ -124,11 +124,11 @@ export async function reportPlatformEvent(input: {
         status: "new",
         source: "auto",
         event_kind: input.eventKind,
-        event_ref: input.eventRef as unknown as Json,
+        event_ref: input.eventRef as unknown as NonNullable<Json>,
         dedupe_key: input.dedupeKey,
         affected_orgs: 1,
-        resolution: resolution as unknown as Json,
-        audit: audit as unknown as Json,
+        resolution: resolution as unknown as NonNullable<Json>,
+        audit: audit as unknown as Json[],
       });
     if (insertErr) {
       console.error("[hive-tickets] auto-file insert failed", {

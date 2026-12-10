@@ -899,7 +899,7 @@ function MyTimeOffPanel() {
                 {fmt(r.start_date)}
                 {r.end_date !== r.start_date ? ` – ${fmt(r.end_date)}` : ""}{" "}
                 <span className="text-[11px] uppercase text-muted-foreground">
-                  {r.type}
+                  {r.type.replace("_", " ")}
                 </span>
               </p>
               {r.note && (

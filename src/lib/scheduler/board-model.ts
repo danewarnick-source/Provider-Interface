@@ -25,7 +25,13 @@ export type BoardShift = {
   /** The rotation line that drafted it (B6); null once edited by hand. */
   pattern_line_id?: string | null;
 };
-export type BoardTeam = { id: string; team_name: string; team_type: string | null };
+export type BoardTeam = {
+  id: string;
+  team_name: string;
+  team_type: string | null;
+  /** The lead; on a host home, the host (B7b host away). */
+  manager_id?: string | null;
+};
 export type BoardClient = {
   id: string;
   first_name: string | null;
@@ -46,6 +52,11 @@ export const isCancelled = (s: Pick<BoardShift, "status">) => s.status === "canc
 export const isOpenShift = (s: Pick<BoardShift, "staff_id" | "status">) =>
   !s.staff_id && !isCancelled(s);
 export const shiftDay = (s: Pick<BoardShift, "starts_at">) => dayKey(s.starts_at);
+/** The shifts starting on a day, earliest first (one board cell). */
+export const shiftsOnDay = <S extends Pick<BoardShift, "starts_at">>(
+  list: readonly S[],
+  day: string,
+) => list.filter((s) => shiftDay(s) === day).sort((a, b) => a.starts_at.localeCompare(b.starts_at));
 export const shiftHours = (s: Pick<BoardShift, "starts_at" | "ends_at">) =>
   Math.max(0, (new Date(s.ends_at).getTime() - new Date(s.starts_at).getTime()) / 3_600_000);
 
@@ -164,7 +175,8 @@ export function shiftPlace(
   clients: ReadonlyMap<string, BoardClient>,
   teams: ReadonlyMap<string, BoardTeam>,
 ): FilterKey {
-  if (s.team_id && teams.has(s.team_id)) return s.team_id;
+  const team = s.team_id ? teams.get(s.team_id) : undefined;
+  if (team) return homeKind(team.team_type) === "host_home" ? "host" : team.id;
   return clientPlace(s.client_id ? clients.get(s.client_id) : undefined, teams);
 }
 

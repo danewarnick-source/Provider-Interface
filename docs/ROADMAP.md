@@ -2,7 +2,7 @@
 
 Read this before planning or building anything. Update it at the end of every session ("update the roadmap and decisions, then commit"). Owner decisions are in `docs/decisions.md`.
 
-**Next up:** Dane tests B7 (group home page, new PR). Then B7b (host away → coverage).
+**Next up:** B7b (host away → coverage) is BUILT on `claude/busy-cray-w323d6`, not pushed (see `docs/scheduler-rebuild/PROGRESS.md`); Dane tests it on the preview once it is pushed. After that, the next Part B step in `docs/scheduler-rebuild/PART-B.md` (B8 is postponed). The repo is now `danewarnick-source/Provider-Interface` (use that name with `gh api`).
 
 ## The vision (Dane, Nov 13, 2026)
 - **One platform for Utah DSPD providers, built for the admin side first.** Staff screens exist to feed admins clean records.
