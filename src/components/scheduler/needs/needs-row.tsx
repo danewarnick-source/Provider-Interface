@@ -2,62 +2,22 @@
 // (the plan's behavior table). Drawers (Find staff, the overtime list) are the
 // board's, opened through the board context the page provides; the other
 // buttons are useNeedsActions; a coverage gap opens the board's gap dialog
-// (B7); the escalation line and Start / Stop
+// (B7); a host away row adds coverage shifts, records that the residents stay
+// elsewhere, finds staff or cancels coverage no longer needed (B7b); the escalation line and Start / Stop
 // escalation are EscalationControls. A button the viewer can't use is
 // disabled and says why underneath.
-import { useState, type ReactNode } from "react";
+import { useState } from "react";
 import { useNavigate } from "@tanstack/react-router";
-import { Button } from "@/components/ui/button";
 import { NEED_TAG, type NeedItem } from "@/lib/scheduler/needs-items";
 import { firstName, useBoard } from "@/components/scheduler/board/board-context";
 import { newDraft } from "@/components/scheduler/board/add-draft";
 import { onCalendar } from "@/lib/scheduler/coverage";
 import { EscalationControls } from "./escalation-controls";
+import { Actions, Row, TAG_COLOR, type Act } from "./needs-row-parts";
 import type { NeedsActions } from "./use-needs-actions";
-
-const TAG_COLOR = {
-  crit: "text-[var(--hive-danger)]",
-  warn: "text-[var(--hive-gold)]",
-  info: "text-[var(--hive-info)]",
-} as const;
 
 const clock = (iso: string) =>
   new Date(iso).toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" });
-
-type Act = { label: string; onClick: () => void; off?: string | null };
-
-function Actions({ acts, busy }: { acts: Act[]; busy: boolean }) {
-  const reasons = [...new Set(acts.map((a) => a.off).filter(Boolean))];
-  return (
-    <div className="space-y-1">
-      <div className="flex flex-wrap gap-2">
-        {acts.map((a, n) => {
-          const variant = n === 0 ? "default" : "outline";
-          return (
-            <Button
-              key={a.label}
-              variant={variant}
-              className="min-h-11"
-              disabled={busy || !!a.off}
-              title={a.off ?? undefined}
-              onClick={(e) => {
-                e.stopPropagation();
-                a.onClick();
-              }}
-            >
-              {a.label}
-            </Button>
-          );
-        })}
-      </div>
-      {reasons.map((r) => (
-        <p key={r} className="text-xs text-[var(--hive-text-muted)]">
-          {r}
-        </p>
-      ))}
-    </div>
-  );
-}
 
 export function NeedsRow({ item: i, act }: { item: NeedItem; act: NeedsActions }) {
   const b = useBoard();
@@ -102,6 +62,7 @@ export function NeedsRow({ item: i, act }: { item: NeedItem; act: NeedsActions }
     ],
     one_to_one: [],
     coverage_gap: [],
+    host_away: [],
     claim: [
       { label: "Approve", onClick: () => act.claim(i.key, i.shiftId!, true), off: decide },
       { label: "Not this time", onClick: () => act.claim(i.key, i.shiftId!, false), off: decide },
@@ -159,6 +120,28 @@ export function NeedsRow({ item: i, act }: { item: NeedItem; act: NeedsActions }
       { label: "No staff needed…", onClick: () => b.open({ kind: "gap", gap }), off: edit },
     ];
   }
+  if (i.hostAway) {
+    const h = i.hostAway;
+    const ref = { teamId: h.teamId, timeOffId: i.refId ?? "" };
+    acts.host_away = [
+      ...(h.addShifts
+        ? [{ label: "Add coverage shifts", onClick: () => act.addCoverage(i.key, ref), off: edit }]
+        : []),
+      ...(h.elsewhere
+        ? [
+            {
+              label: "They'll stay somewhere else",
+              onClick: () => act.staysElsewhere(i.key, ref),
+              off: edit,
+            },
+          ]
+        : []),
+      ...(i.shiftId ? [find("Find staff")] : []),
+      ...(h.cancel.length
+        ? [{ label: "Cancel these", onClick: () => act.cancelCoverage(i.key, h.cancel), off: edit }]
+        : []),
+    ];
+  }
   const card: Act[] = [
     ...(i.href ? [{ label: "Open in Evidence", onClick: () => void nav({ href: i.href! }) }] : []),
     {
@@ -197,31 +180,5 @@ export function NeedsRow({ item: i, act }: { item: NeedItem; act: NeedsActions }
         </p>
       )}
     </Row>
-  );
-}
-
-function Row({
-  tag,
-  title,
-  why,
-  onOpen,
-  children,
-}: {
-  tag: ReactNode;
-  title: string;
-  why: string;
-  onOpen?: () => void;
-  children: ReactNode;
-}) {
-  return (
-    <li
-      onClick={onOpen}
-      className={`grid gap-2 border-t border-[var(--hive-border)] px-4 py-3 first:border-t-0 md:grid-cols-[140px_1fr_1fr_minmax(260px,auto)] md:items-start ${onOpen ? "cursor-pointer hover:bg-[var(--hive-hover)]" : ""}`}
-    >
-      <div>{tag}</div>
-      <b className="text-sm">{title}</b>
-      <p className="text-sm text-[var(--hive-text-muted)]">{why}</p>
-      <div className="space-y-2">{children}</div>
-    </li>
   );
 }

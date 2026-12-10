@@ -2,7 +2,8 @@
 // host homes), Team, the scheduling settings that differ for this home, and
 // the ⋯ menu with Archive home (off while anyone lives there). An archived
 // home shows when and why, and Restore. A group home links to its page in the
-// scheduler (coverage this week, B7).
+// scheduler (coverage this week, B7); a host home has "Host away…" (B7b, off
+// until the home has a host).
 import { useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { useMutation } from "@tanstack/react-query";
@@ -23,6 +24,7 @@ import { homeKindLabel } from "@/lib/homes/home-kind";
 import { archiveBlockedReason } from "@/lib/homes/home-setup";
 import { restoreHome } from "@/lib/homes/homes.functions";
 import type { HomeDetail } from "@/lib/homes/homes-load.server";
+import { HostAwayDialog } from "@/components/scheduler/shared/host-away-dialog";
 import { ArchiveHomeDialog } from "./archive-home-dialog";
 import { HomeDetailsCard } from "./home-details-card";
 import { HomeResidentsCard, HomeTeamCard } from "./home-people-cards";
@@ -81,6 +83,7 @@ function HomeSections({
 }) {
   const { home } = detail;
   const [archiving, setArchiving] = useState(false);
+  const [away, setAway] = useState(false);
   const refresh = useRefreshHomes();
   const restoreFn = useServerFn(restoreHome);
   const restore = useMutation({
@@ -107,6 +110,22 @@ function HomeSections({
               Open the home's schedule
             </Link>
           </Button>
+        ) : null}
+        {home.kind === "host_home" && editable ? (
+          <div className="flex flex-col items-end">
+            <Button
+              variant="outline"
+              className="min-h-11"
+              disabled={!home.leadId}
+              title={home.leadId ? undefined : "Set the host first"}
+              onClick={() => setAway(true)}
+            >
+              Host away…
+            </Button>
+            {!home.leadId ? (
+              <span className="text-xs text-muted-foreground">Set the host first (Details)</span>
+            ) : null}
+          </div>
         ) : null}
         <StatusTag tone={home.active ? "ok" : "neutral"}>
           {home.active ? "Active" : "Archived"}
@@ -156,6 +175,9 @@ function HomeSections({
       ) : null}
       <HomeTeamCard detail={detail} />
       <PlaceSettingsCard teamId={home.id} name={home.name} />
+      {away ? (
+        <HostAwayDialog orgId={orgId} teamId={home.id} onClose={() => setAway(false)} />
+      ) : null}
       {archiving ? (
         <ArchiveHomeDialog
           orgId={orgId}
