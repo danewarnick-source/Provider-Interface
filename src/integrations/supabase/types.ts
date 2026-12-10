@@ -6346,8 +6346,11 @@ export type Database = {
           denial_reason: string | null
           denied_at: string | null
           denied_by: string | null
+          entry_kind: string | null
           followup_form_types: string[] | null
+          goal_id: string | null
           goal_ids: string[] | null
+          group_id: string | null
           historical_attestation_text: string | null
           historical_attestation_version: string | null
           id: string
@@ -6358,9 +6361,11 @@ export type Database = {
           narrative: string
           organization_id: string
           original_due_date: string | null
+          original_text: string | null
           original_transcript: string | null
           pcsp_goals_addressed: string[]
           requires_followup_form: boolean
+          scheduled_shift_id: string | null
           signature_data_url: string | null
           staff_attested_at: string | null
           staff_attested_by: string | null
@@ -6389,8 +6394,11 @@ export type Database = {
           denial_reason?: string | null
           denied_at?: string | null
           denied_by?: string | null
+          entry_kind?: string | null
           followup_form_types?: string[] | null
+          goal_id?: string | null
           goal_ids?: string[] | null
+          group_id?: string | null
           historical_attestation_text?: string | null
           historical_attestation_version?: string | null
           id?: string
@@ -6401,9 +6409,11 @@ export type Database = {
           narrative: string
           organization_id: string
           original_due_date?: string | null
+          original_text?: string | null
           original_transcript?: string | null
           pcsp_goals_addressed?: string[]
           requires_followup_form?: boolean
+          scheduled_shift_id?: string | null
           signature_data_url?: string | null
           staff_attested_at?: string | null
           staff_attested_by?: string | null
@@ -6431,8 +6441,11 @@ export type Database = {
           denial_reason?: string | null
           denied_at?: string | null
           denied_by?: string | null
+          entry_kind?: string | null
           followup_form_types?: string[] | null
+          goal_id?: string | null
           goal_ids?: string[] | null
+          group_id?: string | null
           historical_attestation_text?: string | null
           historical_attestation_version?: string | null
           id?: string
@@ -6443,9 +6456,11 @@ export type Database = {
           narrative?: string
           organization_id?: string
           original_due_date?: string | null
+          original_text?: string | null
           original_transcript?: string | null
           pcsp_goals_addressed?: string[]
           requires_followup_form?: boolean
+          scheduled_shift_id?: string | null
           signature_data_url?: string | null
           staff_attested_at?: string | null
           staff_attested_by?: string | null
@@ -6465,10 +6480,24 @@ export type Database = {
             referencedColumns: ["id"]
           },
           {
+            foreignKeyName: "daily_logs_goal_id_fkey"
+            columns: ["goal_id"]
+            isOneToOne: false
+            referencedRelation: "client_goals"
+            referencedColumns: ["id"]
+          },
+          {
             foreignKeyName: "daily_logs_organization_id_fkey"
             columns: ["organization_id"]
             isOneToOne: false
             referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "daily_logs_scheduled_shift_id_fkey"
+            columns: ["scheduled_shift_id"]
+            isOneToOne: false
+            referencedRelation: "scheduled_shifts"
             referencedColumns: ["id"]
           },
           {
@@ -7554,7 +7583,7 @@ export type Database = {
           attested_accurate: boolean
           attested_at: string | null
           billed_units: number | null
-          client_id: string
+          client_id: string | null
           clock_in_timestamp: string
           clock_out_timestamp: string | null
           corrected_clock_in: string | null
@@ -7632,8 +7661,8 @@ export type Database = {
           timesheet_embedding: string | null
           timezone_setting: string
           updated_at: string
-          utah_medicaid_member_id: string
-          utah_medicaid_provider_id: string
+          utah_medicaid_member_id: string | null
+          utah_medicaid_provider_id: string | null
         }
         ComputedFields: never
         Insert: {
@@ -7646,7 +7675,7 @@ export type Database = {
           attested_accurate?: boolean
           attested_at?: string | null
           billed_units?: number | null
-          client_id: string
+          client_id?: string | null
           clock_in_timestamp?: string
           clock_out_timestamp?: string | null
           corrected_clock_in?: string | null
@@ -7724,8 +7753,8 @@ export type Database = {
           timesheet_embedding?: string | null
           timezone_setting?: string
           updated_at?: string
-          utah_medicaid_member_id: string
-          utah_medicaid_provider_id: string
+          utah_medicaid_member_id?: string | null
+          utah_medicaid_provider_id?: string | null
         }
         Update: {
           ai_coaching_iterations?: number
@@ -7737,7 +7766,7 @@ export type Database = {
           attested_accurate?: boolean
           attested_at?: string | null
           billed_units?: number | null
-          client_id?: string
+          client_id?: string | null
           clock_in_timestamp?: string
           clock_out_timestamp?: string | null
           corrected_clock_in?: string | null
@@ -7815,8 +7844,8 @@ export type Database = {
           timesheet_embedding?: string | null
           timezone_setting?: string
           updated_at?: string
-          utah_medicaid_member_id?: string
-          utah_medicaid_provider_id?: string
+          utah_medicaid_member_id?: string | null
+          utah_medicaid_provider_id?: string | null
         }
         Relationships: [
           {
@@ -13498,6 +13527,7 @@ export type Database = {
           night_diff: number | null
           night_from: number
           night_to: number
+          note_min_words: number
           oncall_stipend: number
           organization_id: string
           ot_multiplier: number
@@ -13528,6 +13558,7 @@ export type Database = {
           night_diff?: number | null
           night_from?: number
           night_to?: number
+          note_min_words?: number
           oncall_stipend?: number
           organization_id: string
           ot_multiplier?: number
@@ -13557,6 +13588,7 @@ export type Database = {
           night_diff?: number | null
           night_from?: number
           night_to?: number
+          note_min_words?: number
           oncall_stipend?: number
           organization_id?: string
           ot_multiplier?: number

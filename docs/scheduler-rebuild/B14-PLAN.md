@@ -1,6 +1,6 @@
 # B14 + B18 plan: Phone home notes and clock-out, Note settings
 
-Status: **waiting for Dane's answers and approval** (Dec 10, 2026). Spec: `docs/demos/daily-notes.html` › Staff phone (Sara, Johnny) and Office › Note settings. Step text: PART-B.md › B14, B18. **Cut** (PART-B top): the House log, DSG van times, day-program minimums.
+Status: **approved Dec 10, 2026, yes to all 5.** Applied: `20261210231905_scheduler_home_shift_notes`. Spec: `docs/demos/daily-notes.html` › Staff phone (Sara, Johnny) and Office › Note settings. Step text: PART-B.md › B14, B18. **Cut** (PART-B top): the House log, DSG van times, day-program minimums.
 
 ## 1. Job
 Before leaving, a home's staff member writes about every resident they supported, so leads don't chase notes later. The owner sets the note minimum once.
