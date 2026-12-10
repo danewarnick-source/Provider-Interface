@@ -2,7 +2,7 @@
 
 Read this before planning or building anything. Update it at the end of every session ("update the roadmap and decisions, then commit"). Owner decisions are in `docs/decisions.md`.
 
-**Next up:** B9 (Time) is built on branch `claude/busy-cray-w323d6` (not pushed): Scheduler › Time, admin punch fixes as approved corrections (never overwrite), Add a punch from Time and Needs you' Missed visit row, the Records overwrite paths and punch-fix section deleted. Awaiting the PR and Dane's check on the Vercel preview (`docs/scheduler-rebuild/PROGRESS.md` › B9). No DB change. B7b is live (PR #517).
+**Next up:** B12 (Phone: Today, Schedule, Open shifts): plan in `docs/scheduler-rebuild/B12-PLAN.md`, waiting for Dane's answers (5 questions). B9 is live (PR #518).
 
 ## The vision (Dane, Nov 13, 2026)
 - **One platform for Utah DSPD providers, built for the admin side first.** Staff screens exist to feed admins clean records.
