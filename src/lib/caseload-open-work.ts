@@ -18,7 +18,8 @@ export type CompletedPunch = RecordPunchTimes & {
 
 export type ScheduledWindow = {
   id: string;
-  client_id: string;
+  /** Null for a home shift with no client; it never matches a punch. */
+  client_id: string | null;
   service_code: string | null;
   starts_at: string;
   ends_at: string;

@@ -19,7 +19,9 @@ import {
   type AssignmentMap,
 } from "@/hooks/use-my-assignments";
 import { DualCaseloadActions } from "@/components/staff-mobile/dual-caseload-actions";
-import { useTodayShifts, type TodayShiftRow } from "@/hooks/use-today-shifts";
+import { useMyShifts } from "@/hooks/use-my-shifts";
+import { dayKey } from "@/lib/scheduler/time";
+import type { MyShift } from "@/lib/scheduler/phone";
 import { useTodayDailyNoteClients } from "@/hooks/use-today-daily-notes";
 import { useCompletedPunchesToday } from "@/hooks/use-completed-punches-today";
 import { scheduledShiftIsClockedOut } from "@/lib/caseload-open-work";
@@ -277,7 +279,7 @@ function ClientRow({
   activeShift: ActiveShift | null;
   periodHours: number;
   assignments: AssignmentMap | undefined;
-  todayShift: TodayShiftRow | null;
+  todayShift: MyShift | null;
   isOpen: boolean;
   onToggle: () => void;
   trainings: ClientTraining[];
@@ -441,7 +443,8 @@ export function StaffClientGrid() {
   const { data: activeShift } = useActiveShift();
   const { data: nectar } = useNectarPayPeriod();
   const { data: assignments } = useMyAssignments();
-  const { data: todayShifts = [] } = useTodayShifts();
+  const today = dayKey(new Date());
+  const { data: todayShifts = [] } = useMyShifts(today, today);
   const { data: todayNotes } = useTodayDailyNoteClients();
   const { data: completedPunches = [] } = useCompletedPunchesToday();
   const fetchCT = useServerFn(getMyClientTrainingStatuses);
@@ -478,8 +481,9 @@ export function StaffClientGrid() {
   }, []);
 
   const todayByClient = useMemo(() => {
-    const map = new Map<string, TodayShiftRow>();
+    const map = new Map<string, MyShift>();
     for (const s of todayShifts) {
+      if (!s.client_id) continue;
       if (isClockableServiceCode(s.service_code) && scheduledShiftIsClockedOut(s, completedPunches)) {
         continue;
       }

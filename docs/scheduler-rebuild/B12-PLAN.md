@@ -1,6 +1,6 @@
 # B12 plan: Phone — Today, Schedule, Open shifts
 
-Status: **approved Dec 10, 2026, yes to all 5.** Migration applied: `20261210201744_scheduler_staff_confirm_shift` (staff may set `confirmed_at` on their own published shift). Spec: `docs/demos/scheduler.html` › Team member phone. Step text: PART-B.md › B12. Vans are cut (no riders, no driver filter).
+Status: **approved Dec 10, 2026, yes to all 5. Built Dec 10 (branch claude/busy-cray-w323d6, not pushed); see PROGRESS.md › B12.** Migration applied: `20261210201744_scheduler_staff_confirm_shift` (staff may set `confirmed_at` on their own published shift). Spec: `docs/demos/scheduler.html` › Team member phone. Step text: PART-B.md › B12. Vans are cut (no riders, no driver filter).
 
 ## 1. Job
 A team member knows where to be, confirms it, and picks up hours without calling the office.

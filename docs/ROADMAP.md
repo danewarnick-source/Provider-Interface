@@ -2,7 +2,7 @@
 
 Read this before planning or building anything. Update it at the end of every session ("update the roadmap and decisions, then commit"). Owner decisions are in `docs/decisions.md`.
 
-**Next up:** B12 (Phone: Today, Schedule, Open shifts): plan in `docs/scheduler-rebuild/B12-PLAN.md`, waiting for Dane's answers (5 questions). B9 is live (PR #518).
+**Next up:** B12 (Phone: Today, Schedule, Open shifts) is built on `claude/busy-cray-w323d6`, awaiting its PR (PROGRESS.md › B12; open questions there). Then B13 (Phone: Requests and Me). B9 is live (PR #518).
 
 ## The vision (Dane, Nov 13, 2026)
 - **One platform for Utah DSPD providers, built for the admin side first.** Staff screens exist to feed admins clean records.

@@ -24,6 +24,8 @@ export type BoardShift = {
   claim_requested_by: string | null;
   /** The rotation line that drafted it (B6); null once edited by hand. */
   pattern_line_id?: string | null;
+  /** When the team member confirmed it from their phone (B12). */
+  confirmed_at?: string | null;
 };
 export type BoardTeam = {
   id: string;
