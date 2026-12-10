@@ -1,7 +1,7 @@
 // Small shared pieces for the scheduler board: status pills, the service-code
-// tag, and the right-hand drawer every board panel opens in (shift, Add shift,
-// Find staff, the stat-tile lists). A drawer with unsaved changes asks before
-// it closes.
+// tag, row heads and meters, and the right-hand drawer every board panel opens
+// in (shift, Add shift, Find staff, the stat-tile lists). A drawer with
+// unsaved changes asks before it closes.
 import { useState, type ReactNode } from "react";
 import {
   Sheet,
@@ -104,5 +104,38 @@ export function DrawerShell({
         )}
       </SheetContent>
     </Sheet>
+  );
+}
+
+/** A row head's meter (hours this week, 1056 used). */
+export function Meter({ pct, tone }: { pct: number; tone: "ok" | "warn" | "crit" }) {
+  const color =
+    tone === "ok" ? "var(--hive-ok)" : tone === "warn" ? "var(--hive-gold)" : "var(--hive-danger)";
+  return (
+    <div className="mt-1 h-1.5 w-full rounded bg-[var(--hive-muted-surface)]">
+      <div
+        className="h-1.5 rounded"
+        style={{ width: `${Math.min(100, Math.max(0, pct))}%`, background: color }}
+      />
+    </div>
+  );
+}
+
+/** A board row's head: name, a line under it, and extras. */
+export function Head({
+  title,
+  sub,
+  children,
+}: {
+  title: ReactNode;
+  sub?: ReactNode;
+  children?: ReactNode;
+}) {
+  return (
+    <div className="min-w-[150px] text-xs">
+      <div className="text-[13px] font-bold">{title}</div>
+      {sub && <div className="text-[var(--hive-text-muted)]">{sub}</div>}
+      {children}
+    </div>
   );
 }

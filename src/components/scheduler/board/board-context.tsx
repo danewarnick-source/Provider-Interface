@@ -32,6 +32,7 @@ export type Panel =
   | { kind: "find"; id: string; back?: Back }
   | { kind: "list"; which: "hours" | "open" | "ot" | "gaps"; back?: Back }
   | { kind: "gap"; gap: Gap; back?: Back }
+  | { kind: "hostAway"; teamId: string; back?: undefined }
   | { kind: "publish"; back?: undefined }
   | { kind: "copy"; back?: undefined };
 

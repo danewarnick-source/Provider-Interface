@@ -61,6 +61,8 @@ test("filters: Everything, staffed homes and programs, Community, Host homes", (
   const clients = new Map([["c1", { id: "c1", first_name: "R", last_name: "H", team_id: "ruiz" }]]);
   assert.equal(shiftPlace({ team_id: "lehi", client_id: null }, clients, teams), "lehi");
   assert.equal(shiftPlace({ team_id: null, client_id: "c1" }, clients, teams), "host");
+  // A host-away coverage shift at a host home (B7b) files under Host homes.
+  assert.equal(shiftPlace({ team_id: "ruiz", client_id: null }, clients, teams), "host");
 });
 
 test("a person change sets the status; the same person keeps it", () => {
