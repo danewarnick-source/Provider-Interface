@@ -6,7 +6,8 @@
 // scheduling check). Called by loadNeedsYou (needs.functions.ts) for the page,
 // the board banner and the menu count. Coverage gaps at homes (B7) come from
 // coverage-load.ts over the same shifts, today through the end of next week;
-// host away rows (B7b) from the host homes' coverage shifts (host-away.server.ts).
+// host away rows (B7b) from the host homes' coverage shifts (host-away.server.ts);
+// notes overrides (B14) from Home_Shift punches whose history has an ask.
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Database } from "@/integrations/supabase/types";
 import { hasCategory } from "@/lib/access/can";
@@ -24,6 +25,7 @@ import { addDaysKey, dayKey, daysBetween, parseLocalDate } from "@/lib/scheduler
 import { homesCoverage, loadCoverageData } from "@/lib/scheduler/coverage-load";
 import { allGaps } from "@/lib/scheduler/coverage";
 import { loadCoverageShifts } from "@/lib/scheduler/host-away.server";
+import { loadOverrideAsks } from "@/lib/scheduler/home-shift.server";
 
 type Db = SupabaseClient<Database>;
 
@@ -76,6 +78,7 @@ export async function loadNeeds(
     settings,
     outlook,
     coverage,
+    overridePunches,
   ] = await Promise.all([
     rows(
       db
@@ -164,6 +167,7 @@ export async function loadNeeds(
       .maybeSingle(),
     loadAuthOutlook(db, org, win.week[0]!),
     loadCoverageData(db, org),
+    loadOverrideAsks(db, org),
   ]);
 
   // Shifts a swap, call-out or time off points at that fall outside the window.
@@ -283,6 +287,7 @@ export async function loadNeeds(
     swaps,
     timeOff,
     punchFixes: fixes,
+    overrideAsks: overridePunches,
     cards: cardFindings(facts, upcoming, evidence, today),
     outlook,
     otHours: Number(settings.data?.ot_threshold_hours ?? 40),

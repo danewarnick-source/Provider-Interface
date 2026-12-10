@@ -11,7 +11,8 @@ import { staffDisplayPunchPair } from "./staff-display-hours.ts";
 import type { RecordPunchTimes } from "./record-duration.ts";
 
 export type CompletedPunch = RecordPunchTimes & {
-  client_id: string;
+  /** Null on a home-shift punch (B14); it matches the home shift, which has no client either. */
+  client_id: string | null;
   service_type_code: string | null;
   clock_out_timestamp: string | null;
 };

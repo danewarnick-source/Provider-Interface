@@ -2,10 +2,13 @@
 // made from (today, this staff member, client and code: the one under way,
 // else the next one, else today's first), runs shift-guard on it, and returns
 // its id so the punch is linked (evv_timesheets.scheduled_shift_id). With no
-// scheduled shift, the rules run on a 15-minute shift starting now.
+// scheduled shift, the rules run on a 15-minute shift starting now. An open
+// home-shift punch (B14) refuses it: one punch at a time, and the punch pad
+// doesn't close home punches.
 // Called by clock-in.functions.ts (the punch pad).
 import { refusalLine, warningLines } from "./rules.ts";
 import { checkShiftRows, SHIFT_COLUMNS, type ShiftRowIn } from "./shift-guard.server.ts";
+import { isStaleOpenPunch } from "./open-punch.ts";
 import { pickShiftForClockIn } from "./staff-clock.ts";
 import { dayKey, toLocalRange } from "./time.ts";
 
@@ -35,12 +38,28 @@ export async function clockInCheck(
   },
 ): Promise<ClockInCheck> {
   const code = args.code.trim().toUpperCase();
+  const { data: homeOpen, error: openErr } = await db
+    .from("evv_timesheets")
+    .select("clock_in_timestamp")
+    .eq("staff_id", args.staffId)
+    .eq("shift_entry_type", "Home_Shift")
+    .is("clock_out_timestamp", null);
+  if (openErr) throw new Error(openErr.message);
+  if (
+    ((homeOpen ?? []) as { clock_in_timestamp: string }[]).some(
+      (p) => !isStaleOpenPunch(p.clock_in_timestamp, args.now),
+    )
+  )
+    return {
+      scheduledShiftId: null,
+      refusal: "You're clocked in to a home shift. Clock out of it on My Schedule first.",
+      reasonLines: [],
+      warnings: [],
+    };
   const { startIso, endExclusiveIso } = toLocalRange(dayKey(args.now));
   const { data, error } = await db
     .from("scheduled_shifts")
-    .select(
-      SHIFT_COLUMNS,
-    )
+    .select(SHIFT_COLUMNS)
     .eq("organization_id", args.orgId)
     .eq("staff_id", args.staffId)
     .eq("client_id", args.clientId)

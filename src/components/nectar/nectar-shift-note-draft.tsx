@@ -6,12 +6,13 @@ import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
 import { draftShiftNote } from "@/lib/ai-coach.functions";
-import { NECTAR_DRAFT_MIN_WORDS, nectarDraftReady } from "@/lib/nectar-note-gate";
+import { nectarDraftReady } from "@/lib/nectar-note-gate";
+import { useNoteMinWords } from "@/hooks/use-note-min-words";
 import { toast } from "sonner";
 
 /**
  * Clock-out / HHS daily-note NECTAR draft. Staff must already have written
- * at least 30 words. Follow-up answers fold into the draft. Applying the
+ * the agency's note minimum (Scheduling settings › Notes). Follow-up answers fold into the draft. Applying the
  * draft is what counts as "used NECTAR" for the assist attest.
  */
 export function NectarShiftNoteDraft({
@@ -33,12 +34,13 @@ export function NectarShiftNoteDraft({
   const [followUps, setFollowUps] = useState<string[]>([]);
   const [answers, setAnswers] = useState<string[]>([]);
 
-  const ready = nectarDraftReady(narrative);
+  const minWords = useNoteMinWords();
+  const ready = nectarDraftReady(narrative, minWords);
 
   async function runDraft(followUpAnswers?: string) {
     if (!ready && !followUpAnswers) {
       toast.error(
-        `Write at least ${NECTAR_DRAFT_MIN_WORDS} words about how you supported the person before NECTAR can draft.`,
+        `Write at least ${minWords} words about how you supported the person before NECTAR can draft.`,
       );
       return;
     }
@@ -107,7 +109,7 @@ export function NectarShiftNoteDraft({
         </Button>
       </div>
       <p className="text-[11px] text-muted-foreground">
-        Optional. NECTAR waits until your note has {NECTAR_DRAFT_MIN_WORDS} words
+        Optional. NECTAR waits until your note has {minWords} words
         describing how you supported the person. Typing is enough; dictating is optional.
       </p>
 

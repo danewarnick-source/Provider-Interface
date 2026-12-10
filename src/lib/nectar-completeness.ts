@@ -1,4 +1,4 @@
-import { NECTAR_DRAFT_MIN_WORDS, countNoteWords } from "./nectar-note-gate.ts";
+import { countNoteWords } from "./nectar-note-gate.ts";
 
 /** The four submit-time completeness items. Word count is local; the rest use NECTAR. */
 export const COMPLETENESS_KEYS = [
@@ -23,24 +23,25 @@ export interface CompletenessResult {
 }
 
 export const COMPLETENESS_LABELS: Record<CompletenessKey, string> = {
-  word_count: "30-word minimum",
+  word_count: "Word minimum",
   client_referenced: "Correct client is referenced",
   support_provided: "Support provided to the client",
   client_response: "Client's response is documented",
 };
 
 export const COMPLETENESS_PASS_FEEDBACK =
-  "NECTAR completeness check passed: 30 words, client referenced, support documented, client response documented.";
+  "NECTAR completeness check passed: word minimum met, client referenced, support documented, client response documented.";
 
-export function localWordCountCheck(text: string): CompletenessItem {
+/** The word count against the agency's note minimum (note-minimum.ts). */
+export function localWordCountCheck(text: string, minWords: number): CompletenessItem {
   const words = countNoteWords(text);
-  const passed = words >= NECTAR_DRAFT_MIN_WORDS;
+  const passed = words >= minWords;
   return {
     key: "word_count",
     passed,
     message: passed
       ? `Word count met (${words} words).`
-      : `Note is ${words} word${words === 1 ? "" : "s"} — write at least ${NECTAR_DRAFT_MIN_WORDS} words.`,
+      : `Note is ${words} word${words === 1 ? "" : "s"} — write at least ${minWords} words.`,
   };
 }
 
@@ -99,6 +100,7 @@ export function parseNectarCompletenessPayload(raw: unknown): CompletenessItem[]
 export function mergeLocalAndNectarChecks(
   narrative: string,
   nectarChecks: CompletenessItem[],
+  minWords: number,
 ): CompletenessResult {
-  return completenessFromChecks([localWordCountCheck(narrative), ...nectarChecks]);
+  return completenessFromChecks([localWordCountCheck(narrative, minWords), ...nectarChecks]);
 }

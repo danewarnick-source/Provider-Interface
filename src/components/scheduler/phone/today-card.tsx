@@ -1,7 +1,8 @@
 // Today's shift card (B12): the shift under way or the next one, where, who
 // else is on, and Confirm · Clock in · Details · Can't make it. Clock in opens
 // the existing punch pad (client workspace, the shift's code); the punch pad's
-// rules decide. Shown on My Schedule › Today and on the staff home
+// rules decide. A home shift (B14) clocks in here (HomeClockIn) and its
+// Details and Clock out open the Home shift page. Shown on My Schedule › Today and on the staff home
 // (dashboard.index.tsx). Button logic is shiftButtons in lib/scheduler/phone.ts.
 import { useState } from "react";
 import { Link } from "@tanstack/react-router";
@@ -15,12 +16,14 @@ import { useCurrentOrg } from "@/hooks/use-org";
 import { openClockableShifts } from "@/lib/caseload-open-work";
 import { fmtClock, fmtSpan } from "@/lib/scheduler/board-model";
 import { hhsVisitLabel } from "@/lib/scheduler/hhs-visit";
+import { isHomeShift } from "@/lib/scheduler/home-notes";
 import { pickTodayShift, placeLine, shiftButtons, type MyShift } from "@/lib/scheduler/phone";
 import { whoElseOn } from "@/lib/scheduler/phone.functions";
 import { addDaysKey, dayKey } from "@/lib/scheduler/time";
 import { staffClockOutSearch } from "@/lib/staff-clock-out";
 import { CodeTag, Pill } from "@/components/scheduler/board/board-ui";
 import { CantMakeIt } from "./cant-make-it";
+import { HomeClockIn } from "./home-shift/home-clock-in";
 import { useConfirmShifts } from "./use-phone-actions";
 import { useNow } from "./use-phone-reads";
 
@@ -84,11 +87,15 @@ export function TodayCard() {
   }
   const s = pick.shift;
   const code = (s.service_code ?? "").toUpperCase();
-  const clockedIn =
-    !!active &&
-    active.client_id === s.client_id &&
-    active.service_type_code?.toUpperCase() === code;
+  const home = isHomeShift(s);
+  const clockedIn = home
+    ? active?.scheduled_shift_id === s.id
+    : !!active &&
+      active.client_id === s.client_id &&
+      active.service_type_code?.toUpperCase() === code;
   const b = shiftButtons(s, { now, clockedIn });
+  const late = now.getTime() > new Date(s.starts_at).getTime() + 10 * 60_000;
+  const homePage = { to: "/dashboard/home-shift/$shiftId", params: { shiftId: s.id } } as const;
   const eyebrow = clockedIn
     ? "On the clock"
     : pick.underWay
@@ -126,6 +133,19 @@ export function TodayCard() {
         />
       ) : (
         <div className="flex flex-wrap gap-2">
+          {clockedIn && home && (
+            <Button asChild className="min-h-11">
+              <Link {...homePage}>Notes and clock out</Link>
+            </Button>
+          )}
+          {b.clockIn && home && (
+            <HomeClockIn
+              orgId={orgId}
+              shiftId={s.id}
+              homeName={s.home_name ?? "home"}
+              late={late}
+            />
+          )}
           {clockedIn && s.client_id && (
             <Button asChild className="min-h-11">
               <Link
@@ -145,7 +165,7 @@ export function TodayCard() {
                 search={{ tab: "clock-in", code }}
               >
                 Clock in
-                {now.getTime() > new Date(s.starts_at).getTime() + 10 * 60_000 ? " (late)" : ""}
+                {late ? " (late)" : ""}
               </Link>
             </Button>
           )}
@@ -154,9 +174,13 @@ export function TodayCard() {
           )}
           {b.details && (
             <Button asChild variant="outline" className="min-h-11">
-              <Link to="/dashboard/shift/$shiftId" params={{ shiftId: s.id }}>
-                Details
-              </Link>
+              {home ? (
+                <Link {...homePage}>Details</Link>
+              ) : (
+                <Link to="/dashboard/shift/$shiftId" params={{ shiftId: s.id }}>
+                  Details
+                </Link>
+              )}
             </Button>
           )}
           {b.cantMakeIt && (

@@ -40,6 +40,7 @@ const AGENCY: AgencySchedulingSettings = {
   reminder_minutes: 60,
   digest: true,
   location_at_punch_only: true,
+  note_min_words: 20,
   updated_at: "2026-10-23T00:00:00Z",
   updated_by: null,
 };

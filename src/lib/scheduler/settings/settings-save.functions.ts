@@ -7,6 +7,7 @@ import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { requireOrgMembership } from "@/integrations/supabase/require-org";
 import { isOwner } from "@/lib/access/levels";
 import { SETTING_RULES, strengthChoices } from "@/lib/scheduler/rules-strength";
+import { NOTE_MIN_WORDS_CEILING, NOTE_MIN_WORDS_FLOOR } from "@/lib/note-minimum";
 
 const Org = z.string().uuid();
 const Id = z.string().uuid();
@@ -56,6 +57,14 @@ const AgencyPatch = z
     reminder_minutes: z.number().int().min(0).max(1440),
     digest: z.boolean(),
     location_at_punch_only: z.boolean(),
+    note_min_words: z
+      .number()
+      .int("Enter a whole number of words.")
+      .min(
+        NOTE_MIN_WORDS_FLOOR,
+        `The minimum is at least ${NOTE_MIN_WORDS_FLOOR} words, so every note says what the person did.`,
+      )
+      .max(NOTE_MIN_WORDS_CEILING, `Keep it at ${NOTE_MIN_WORDS_CEILING} words or fewer.`),
   })
   .partial();
 

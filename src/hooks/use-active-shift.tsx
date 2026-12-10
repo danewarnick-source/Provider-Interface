@@ -5,8 +5,13 @@ import { isStaleOpenPunch } from "@/lib/scheduler/open-punch";
 
 export type ActiveShift = {
   id: string;
-  client_id: string;
+  /** Null on a home-shift punch (B14): it names the home, not a client. */
+  client_id: string | null;
+  /** The client's name, or the home's on a home-shift punch. */
   client_name: string;
+  scheduled_shift_id: string | null;
+  /** A Home_Shift punch: clock out from /dashboard/home-shift/$shiftId. */
+  home_shift: boolean;
   service_type_code: string;
   clock_in_timestamp: string;
   evv_live: boolean;
@@ -29,7 +34,7 @@ function useOpenPunch<T>(select: (p: OpenPunch | null) => T) {
       const { data, error } = await supabase
         .from("evv_timesheets")
         .select(
-          "id, client_id, service_type_code, clock_in_timestamp, gps_in_coordinates, clients:client_id(first_name, last_name)",
+          "id, client_id, service_type_code, clock_in_timestamp, gps_in_coordinates, shift_entry_type, scheduled_shift_id, clients:client_id(first_name, last_name), shift:scheduled_shift_id(home:team_id(team_name))",
         )
         .eq("staff_id", user!.id)
         .is("clock_out_timestamp", null)
@@ -40,22 +45,30 @@ function useOpenPunch<T>(select: (p: OpenPunch | null) => T) {
       if (!data) return null;
       const row = data as unknown as {
         id: string;
-        client_id: string;
+        client_id: string | null;
         service_type_code: string;
         clock_in_timestamp: string;
         gps_in_coordinates: { latitude?: number; longitude?: number } | null;
+        shift_entry_type: string | null;
+        scheduled_shift_id: string | null;
         clients: { first_name: string; last_name: string } | null;
+        shift: { home: { team_name: string | null } | null } | null;
       };
+      const home = row.shift_entry_type === "Home_Shift";
       return {
         id: row.id,
         client_id: row.client_id,
+        scheduled_shift_id: row.scheduled_shift_id,
+        home_shift: home,
         service_type_code: row.service_type_code,
         clock_in_timestamp: row.clock_in_timestamp,
         evv_live: !!row.gps_in_coordinates?.latitude,
         stale: isStaleOpenPunch(row.clock_in_timestamp),
-        client_name: row.clients
-          ? `${row.clients.first_name} ${row.clients.last_name}`.trim()
-          : "Client",
+        client_name: home
+          ? row.shift?.home?.team_name || "Home shift"
+          : row.clients
+            ? `${row.clients.first_name} ${row.clients.last_name}`.trim()
+            : "Client",
       };
     },
   });

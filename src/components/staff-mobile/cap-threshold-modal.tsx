@@ -23,7 +23,8 @@ import { staffClockOutSearch } from "@/lib/staff-clock-out";
  */
 export function CapThresholdModal() {
   const { data: active, refetch: refetchActive } = useActiveShift();
-  const clientId = active?.client_id;
+  // A home-shift punch (B14) has no client and no cap.
+  const clientId = active?.client_id ?? undefined;
   const code = active?.service_type_code;
   const { data: billing } = useClientBillingCodes(clientId);
   const { data: usage } = useClientUtilization();
@@ -115,7 +116,7 @@ export function CapThresholdModal() {
     }
   }, [config, active, busy, refetchActive, tick]);
 
-  if (!open || !active || !config || !container) return null;
+  if (!open || !active || !clientId || !config || !container) return null;
 
   const isCap = open.level === "cap";
   const onAck = () => {
@@ -126,7 +127,7 @@ export function CapThresholdModal() {
     setOpen(null);
     navigate({
       to: "/dashboard/workspace/$clientId",
-      params: { clientId: active.client_id },
+      params: { clientId },
       search: staffClockOutSearch(active.service_type_code),
     });
   };

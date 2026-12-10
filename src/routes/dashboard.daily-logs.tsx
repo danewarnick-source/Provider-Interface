@@ -6,6 +6,8 @@ import { useServerFn } from "@tanstack/react-start";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/use-auth";
 import { useCurrentOrg } from "@/hooks/use-org";
+import { useNoteMinWords } from "@/hooks/use-note-min-words";
+import { countNoteWords } from "@/lib/nectar-note-gate";
 import { useCaseload } from "@/hooks/use-caseload";
 import { useSupportsForCode } from "@/components/clients/shared/hooks/use-plan-goals";
 import { ShiftFocus } from "@/components/clients/shared/shift-focus";
@@ -77,14 +79,9 @@ type RejectedLog = {
 
 // ─── Constants ────────────────────────────────────────────────────────────────
 
-const MIN_WORDS = 30;
 const LOOKBACK_DAYS = 30;
 
 // ─── Helpers ─────────────────────────────────────────────────────────────────
-
-function wordCount(text: string): number {
-  return text.trim().split(/\s+/).filter(Boolean).length;
-}
 
 function pastDates(days: number): string[] {
   const result: string[] = [];
@@ -376,6 +373,7 @@ function DailyLogDialog({
 }) {
   const { user } = useAuth();
   const { data: org } = useCurrentOrg();
+  const MIN_WORDS = useNoteMinWords();
   const qc = useQueryClient();
 
   // Checked supports (ids) for this log's code, from the plan in effect on the log date.
@@ -455,7 +453,7 @@ function DailyLogDialog({
     setSpeechSupported(!!SR);
   }, []);
 
-  const words = wordCount(narrative);
+  const words = countNoteWords(narrative);
   const narrativeOk = words >= MIN_WORDS;
   const hasGoal = picked.length > 0;
   const canSubmit = hasGoal && narrativeOk && hasSigRef.current && !submitting && !aiBusy;
@@ -622,7 +620,7 @@ function DailyLogDialog({
       try {
         const clientFirst = client.first_name;
         const result = await coachFn({
-          data: { narrative: narrative.trim(), goals: goalLabels, clientFirstName: clientFirst },
+          data: { organizationId: org?.organization_id ?? "", narrative: narrative.trim(), goals: goalLabels, clientFirstName: clientFirst },
         });
         verdict = result;
         setAiCoach(result);
@@ -1256,7 +1254,7 @@ function AdminAuditQueue() {
                 <p className="mb-2 text-xs font-semibold uppercase tracking-wider text-muted-foreground">Narrative</p>
                 <p className="whitespace-pre-wrap rounded-lg border border-border bg-muted/30 p-3 text-sm">{active.narrative}</p>
                 <p className="mt-1 text-[10px] text-muted-foreground">
-                  Word count: {wordCount(active.narrative)}
+                  Word count: {countNoteWords(active.narrative)}
                 </p>
               </div>
 

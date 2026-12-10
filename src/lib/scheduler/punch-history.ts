@@ -1,7 +1,10 @@
 // A punch's history (evv_timesheets.edit_audit_history_log): the entries each
 // write appends and the plain sentence for each one. Pure. Writers: the
-// admin's fixPunch / addPunch (time.functions.ts) and the team member's own
-// fix or missed punch (my-punches.functions.ts, B13). Readers: Scheduler ›
+// admin's fixPunch / addPunch (time.functions.ts), the team member's own
+// fix or missed punch (my-punches.functions.ts, B13), and the home-shift
+// notes override (B14): asked by the team member at clock-out
+// (home-shift.functions.ts), given by the lead from Needs you
+// (punch-review.functions.ts). Readers: Scheduler ›
 // Time's History drawer and Documentation › Records' record sheet. The
 // original punch is never changed; every entry says what was asked or done.
 import { fmtClock } from "./board-model.ts";
@@ -98,6 +101,74 @@ export function ruleNotes(findings: readonly { level: string; message: string }[
   ];
 }
 
+/** The team member asks for a supervisor override on one resident's short notes (B14). */
+export function overrideAskedEntry(a: {
+  by: string;
+  at: string;
+  clientId: string;
+  clientName: string;
+}) {
+  return {
+    kind: "notes_override_asked",
+    by: a.by,
+    at: a.at,
+    client_id: a.clientId,
+    client_name: a.clientName,
+  };
+}
+
+/** The lead gives that override, with the reason (Timesheets edit). */
+export function overrideGivenEntry(a: {
+  by: string;
+  byName: string;
+  at: string;
+  clientId: string;
+  clientName: string;
+  reason: string;
+}) {
+  return {
+    kind: "notes_override_given",
+    by: a.by,
+    by_name: a.byName,
+    at: a.at,
+    client_id: a.clientId,
+    client_name: a.clientName,
+    reason: a.reason,
+  };
+}
+
+export type NotesOverride = "asked" | "given";
+
+/** Each resident's notes override on this punch: given wins over asked. */
+export function notesOverrides(log: unknown): Map<string, NotesOverride> {
+  const out = new Map<string, NotesOverride>();
+  if (!Array.isArray(log)) return out;
+  for (const raw of log) {
+    const e = (raw && typeof raw === "object" ? raw : {}) as Record<string, unknown>;
+    const id = typeof e.client_id === "string" ? e.client_id : "";
+    if (!id) continue;
+    if (e.kind === "notes_override_given") out.set(id, "given");
+    else if (e.kind === "notes_override_asked" && !out.has(id)) out.set(id, "asked");
+  }
+  return out;
+}
+
+/** Residents whose override was asked and not given yet, with the name saved on the ask. */
+export function overridesWaiting(log: unknown): { clientId: string; clientName: string }[] {
+  const state = notesOverrides(log);
+  const seen = new Set<string>();
+  const out: { clientId: string; clientName: string }[] = [];
+  if (!Array.isArray(log)) return out;
+  for (const raw of log) {
+    const e = (raw && typeof raw === "object" ? raw : {}) as Record<string, unknown>;
+    const id = typeof e.client_id === "string" ? e.client_id : "";
+    if (e.kind !== "notes_override_asked" || state.get(id) !== "asked" || seen.has(id)) continue;
+    seen.add(id);
+    out.push({ clientId: id, clientName: typeof e.client_name === "string" ? e.client_name : "" });
+  }
+  return out;
+}
+
 const FIELD: Record<string, string> = {
   clock_in_timestamp: "the clock-in",
   clock_out_timestamp: "the clock-out",
@@ -137,6 +208,18 @@ export function historyLines(
         text: `${who} added a missed punch (${span(e.to as Obj)}) for review.${why}`,
       };
     }
+    if (e.kind === "notes_override_asked") {
+      const who = str(e.by) ? nameOf(str(e.by)) : "The team member";
+      return {
+        at: str(e.at) || null,
+        text: `${who} asked for a supervisor override on ${str(e.client_name) || "a resident"}'s notes, which were under the minimum at clock-out.`,
+      };
+    }
+    if (e.kind === "notes_override_given")
+      return {
+        at: str(e.at) || null,
+        text: `${str(e.by_name) || "A lead"} gave a supervisor override on ${str(e.client_name) || "a resident"}'s notes.${why}`,
+      };
     if (e.kind === "admin_correction")
       return {
         at: str(e.at) || null,

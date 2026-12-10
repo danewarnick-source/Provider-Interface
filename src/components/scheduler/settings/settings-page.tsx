@@ -1,10 +1,11 @@
 // The Scheduling settings screen (Office › Settings, /dashboard/scheduler/settings).
-// Loads everything once (loadSchedulingSettings), shows the eight tabs with the
+// Loads everything once (loadSchedulingSettings), shows the nine tabs with the
 // current one in the URL, and a read-only notice for agency-wide Admins.
 import { differenceCount } from "@/lib/scheduler/settings/settings-model";
 import { useSchedulingSettings } from "./use-scheduling-settings";
 import { ApprovalsTab } from "./approvals-tab";
 import { NewHiresTab } from "./new-hires-tab";
+import { NotesTab } from "./notes-tab";
 import { AccessTab, NotificationsTab } from "./notifications-tab";
 import { OpenShiftsTab } from "./open-shifts-tab";
 import { PayTab } from "./pay-tab";
@@ -21,6 +22,7 @@ export const SETTINGS_TABS = [
   ["approvals", "Approvals", ApprovalsTab],
   ["newhires", "New hires", NewHiresTab],
   ["notify", "Notifications", NotificationsTab],
+  ["notes", "Notes", NotesTab],
   ["access", "Who sees what", AccessTab],
 ] as const;
 export type SettingsTabKey = (typeof SETTINGS_TABS)[number][0];

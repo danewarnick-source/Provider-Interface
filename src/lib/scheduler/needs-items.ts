@@ -3,7 +3,8 @@
 // first: tier 0 (red: call-outs, late and missed clock-ins, coverage gaps at
 // homes, host away, 1:1 not covered, expired cards, 1056 Act now), then tier 1 (open shifts, claims, swaps,
 // give-aways, shifts left uncovered by time off, 1056 Watch), then tier 2 (time off,
-// punch fixes, cards expiring, overtime). Within a tier, the earliest first.
+// punch fixes, notes overrides asked at a home shift's clock-out (B14), cards
+// expiring, overtime). Within a tier, the earliest first.
 import type { EscalationView } from "./escalation-view.ts";
 import type { Approval } from "./needs-approvers.ts";
 import type { Gap } from "./coverage.ts";
@@ -23,6 +24,7 @@ export type NeedKind =
   | "timeoff"
   | "uncovered"
   | "punch_fix"
+  | "notes_override"
   | "card_expired"
   | "card_expiring"
   | "auth"
@@ -42,6 +44,7 @@ export const NEED_TAG: Record<NeedKind, string> = {
   timeoff: "Time off",
   uncovered: "Uncovered after time off",
   punch_fix: "Punch fix",
+  notes_override: "Notes short · override asked",
   card_expired: "Card expired",
   card_expiring: "Card expiring",
   auth: "1056",
@@ -65,7 +68,7 @@ export type NeedItem = {
   why: string;
   shiftId?: string;
   staffId?: string;
-  /** The call-out, swap, give-away, time-off or timesheet row the action acts on. */
+  /** The call-out, swap, give-away, time-off or timesheet row the action acts on (notes override: the punch). */
   refId?: string;
   /** Late / missed: the person's phone, when the viewer may see it. */
   phone?: string | null;
@@ -114,6 +117,7 @@ const PLURAL: Partial<Record<NeedKind, string>> = {
   swap: "Swaps",
   give_away: "Give-aways",
   punch_fix: "Punch fixes",
+  notes_override: "Notes overrides asked",
   card_expired: "Cards expired",
   card_expiring: "Cards expiring",
 };

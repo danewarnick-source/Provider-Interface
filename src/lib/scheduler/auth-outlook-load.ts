@@ -63,7 +63,8 @@ async function punchesSince(
       .order("clock_in_timestamp")
       .range(from, from + 999);
     if (error) throw new Error(error.message);
-    out.push(...(data ?? []));
+    // Home-shift punches (no client) use no authorization.
+    for (const p of data ?? []) if (p.client_id) out.push({ ...p, client_id: p.client_id });
     if (!data || data.length < 1000) return out;
   }
 }
