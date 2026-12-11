@@ -239,7 +239,7 @@ export function NectarPayPeriodCard({
             <li>
 
               <Link
-                to="/dashboard/daily-logs"
+                to="/dashboard/schedule"
                 className="flex min-h-[44px] items-center justify-between gap-3 rounded-lg bg-white/[0.06] px-3 py-2 text-sm font-medium text-[var(--hive-chrome-text)] transition hover:bg-white/[0.12] active:scale-[0.99]"
               >
                 <span className="inline-flex items-center gap-2">

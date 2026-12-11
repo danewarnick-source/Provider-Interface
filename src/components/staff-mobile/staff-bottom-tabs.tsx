@@ -19,7 +19,6 @@ const TABS: StaffTab[] = [
   // Schedule replaces the old Time Clock tab. The General Time Clock (non-client
   // admin/training time) is nested below the schedule inside that screen.
   { to: "/dashboard/schedule", label: "Schedule", icon: CalendarDays, exact: false, code: "schedule", feature: "evv_timesheets" },
-  { to: "/dashboard/daily-logs", label: "Daily Logs", icon: ClipboardCheck, exact: false, code: "logs" },
   { to: "/dashboard/ask-nectar", label: "Ask NECTAR", icon: Sparkles, exact: false, code: "nectar", feature: "nectar" },
   { to: "/dashboard/my-obligations", label: "Staff file", icon: ClipboardCheck, exact: false, code: "obligations" },
 ];

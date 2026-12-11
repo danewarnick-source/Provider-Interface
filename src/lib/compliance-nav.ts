@@ -62,7 +62,7 @@ export const ADMIN_PRIMARY_NAV_LABELS = [
   "Clients",
   "Scheduler",
   "Documentation",
-  "Daily Logs",
+  "Review notes",
   "Evidence",
   "Summaries",
   "Finances",

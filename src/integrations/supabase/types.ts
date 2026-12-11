@@ -4947,6 +4947,93 @@ export type Database = {
           },
         ]
       }
+      daily_note_reviews: {
+        Row: {
+          amendments: NonNullable<Json>
+          approved_at: string | null
+          approved_by: string | null
+          client_id: string
+          created_at: string
+          draft_source: Json | null
+          draft_text: string | null
+          drafted_at: string | null
+          id: string
+          note_date: string
+          organization_id: string
+          service_code: string
+          summary: string | null
+          summary_at: string | null
+          summary_by: string | null
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          amendments?: NonNullable<Json>
+          approved_at?: string | null
+          approved_by?: string | null
+          client_id: string
+          created_at?: string
+          draft_source?: Json | null
+          draft_text?: string | null
+          drafted_at?: string | null
+          id?: string
+          note_date: string
+          organization_id: string
+          service_code: string
+          summary?: string | null
+          summary_at?: string | null
+          summary_by?: string | null
+          updated_at?: string
+        }
+        Update: {
+          amendments?: NonNullable<Json>
+          approved_at?: string | null
+          approved_by?: string | null
+          client_id?: string
+          created_at?: string
+          draft_source?: Json | null
+          draft_text?: string | null
+          drafted_at?: string | null
+          id?: string
+          note_date?: string
+          organization_id?: string
+          service_code?: string
+          summary?: string | null
+          summary_at?: string | null
+          summary_by?: string | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "daily_note_reviews_approved_by_fkey"
+            columns: ["approved_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "daily_note_reviews_client_id_fkey"
+            columns: ["client_id"]
+            isOneToOne: false
+            referencedRelation: "clients"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "daily_note_reviews_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "daily_note_reviews_summary_by_fkey"
+            columns: ["summary_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       day_program_attendance: {
         Row: {
           activity_note: string | null

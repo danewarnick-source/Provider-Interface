@@ -2,7 +2,9 @@
 // the shift card with Clock in, then (while clocked in) Who's home, My notes
 // (a section per resident home today), Group activities and the Clock out
 // button that opens Before you clock out. After clock-out it lists what was
-// filed. Data and writes: use-home-shift.ts. No Nectar or AI on home notes.
+// filed. On a host-away coverage shift (code HHS) the covering staff also
+// confirm the overnight (B16). Data and writes: use-home-shift.ts. No Nectar
+// or AI on home notes.
 import { useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { Button } from "@/components/ui/button";
@@ -10,7 +12,9 @@ import { fmtClock, fmtSpan } from "@/lib/scheduler/board-model";
 import { withDrafts } from "@/lib/scheduler/home-notes";
 import { CodeTag } from "@/components/scheduler/board/board-ui";
 import { HomeClockIn } from "./home-clock-in";
+import { COVERAGE_CODE } from "@/lib/scheduler/host-away";
 import { ClockOutPanel } from "./clock-out-panel";
+import { CoverageOvernight } from "./coverage-overnight";
 import { FiledList, GroupActivities } from "./group-activity";
 import { ResidentSection } from "./resident-section";
 import { useHomeShift } from "./use-home-shift";
@@ -101,6 +105,10 @@ export function HomeShiftPage({ shiftId }: { shiftId: string }) {
             </Button>
           )}
         </>
+      )}
+
+      {(open || done) && v.shift.service_code === COVERAGE_CODE && (
+        <CoverageOvernight orgId={ctl.orgId} view={v} residents={home} />
       )}
 
       {done && (

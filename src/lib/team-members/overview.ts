@@ -8,7 +8,7 @@
 //   Timed-shift notes  → reviewExceptions() "missing_note" (records review
 //                        queue), skipping historical imports still awaiting
 //                        the staff member's confirmation, as the queue does.
-//   Host-home notes    → missingDailyNotes() (the Daily Logs page's rule,
+//   Host-home notes    → missingDailyNotes() (the phone's missing-notes rule,
 //                        HHS / RP5 clients): once per client per day, met by
 //                        any assigned staff, owed by the host home provider.
 //   Hours              → durationMs(punchPair()) — the Records Duration math.
@@ -438,7 +438,7 @@ function myDailyGaps(args: NoteInputs, dates: readonly string[]) {
   );
 }
 
-/** Past dates (yesterday back) — the Daily Logs page never asks for today yet. */
+/** Past dates (yesterday back) — a host-home note isn't missing until the day is over. */
 function pastDays(today: string, count: number): string[] {
   return Array.from({ length: count }, (_, i) => addDaysYmd(today, -(i + 1)));
 }
@@ -479,7 +479,7 @@ export function noteAttention(args: NoteInputs & { today: string; now: Date }): 
       tone: "bad",
       title: `${dates.length} daily note${dates.length === 1 ? "" : "s"} missing — ${client.name}`,
       detail: `Last ${NOTE_LOOKBACK_DAYS} days · most recent ${latest}`,
-      href: "/dashboard/daily-logs",
+      href: `/dashboard/daily-logs/${client.id}/${latest}`,
       date: latest,
     });
   }

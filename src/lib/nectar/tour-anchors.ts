@@ -37,6 +37,13 @@ export const TOUR_ANCHORS: TourAnchor[] = [
     surface: "admin",
   },
   {
+    id: "nav.daily-logs",
+    label: "Review notes",
+    route: "/dashboard/daily-logs",
+    description: "Check each home's daily notes by noon: send back what's thin, approve the rest.",
+    surface: "admin",
+  },
+  {
     id: "nav.records-desk",
     label: "Records review",
     route: "/dashboard/compliance-desk",
@@ -177,13 +184,6 @@ export const TOUR_ANCHORS: TourAnchor[] = [
     surface: "staff",
   },
   {
-    id: "nav.daily-logs",
-    label: "Daily Logs",
-    route: "/dashboard/daily-logs",
-    description: "Host-home and RP5 daily progress notes.",
-    surface: "staff",
-  },
-  {
     id: "nav.my-obligations",
     label: "Staff file",
     route: "/dashboard/my-obligations",
@@ -231,8 +231,9 @@ export const TOUR_ANCHORS: TourAnchor[] = [
   {
     id: "staff.daily-note",
     label: "Daily progress note",
-    route: "/dashboard/daily-logs",
-    description: "Write the host-home daily note: goals, medications, and narrative.",
+    route: "/dashboard",
+    description:
+      "Write the host-home daily note: open the person from your caseload. Missing and sent-back notes are on My Schedule › Today.",
     surface: "staff",
   },
 ];

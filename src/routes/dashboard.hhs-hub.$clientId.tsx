@@ -49,10 +49,17 @@ import {
 import { ClientAccessGate } from "@/components/clients/shared/client-access-gate";
 import { useSupportsForCode } from "@/components/clients/shared/hooks/use-plan-goals";
 import { ShiftFocus } from "@/components/clients/shared/shift-focus";
+import { OvernightQuestion, type OvernightAnswer } from "@/components/hhs/overnight-question";
 
+// ?date=YYYY-MM-DD opens the daily note on that day (the phone's "Missing
+// daily notes" card); a backdated note is flagged late when it saves.
 const hhsSearch = z.object({
   tab: z.string().optional(),
   open: z.string().optional(),
+  date: z
+    .string()
+    .regex(/^\d{4}-\d{2}-\d{2}$/)
+    .optional(),
 });
 export const Route = createFileRoute("/dashboard/hhs-hub/$clientId")({
   head: () => ({ meta: [{ title: "Host Home Client Hub — Provider Interface" }] }),
@@ -92,9 +99,10 @@ function HhsClientHubRoute() {
 export function HhsClientHub({ clientId }: { clientId: string }) {
   const { data: org } = useCurrentOrg();
   const orgId = org?.organization_id;
-  const { tab: tabParam, open: openParam } = useSearch({ strict: false }) as {
+  const { tab: tabParam, open: openParam, date: dateParam } = useSearch({ strict: false }) as {
     tab?: string;
     open?: string;
+    date?: string;
   };
   const navigate = useNavigate();
 
@@ -192,6 +200,7 @@ export function HhsClientHub({ clientId }: { clientId: string }) {
           <DailyNoteTab
             orgId={orgId}
             client={client}
+            initialDate={dateParam}
           />
         </TabsContent>
         <TabsContent value="att" className="mt-3">
@@ -219,9 +228,11 @@ const today = () => denverYmd();
 function DailyNoteTab({
   orgId,
   client,
+  initialDate,
 }: {
   orgId: string;
   client: ClientFull;
+  initialDate?: string;
 }) {
   const navigate = useNavigate();
   const [note, setNote] = useState("");
@@ -242,8 +253,11 @@ function DailyNoteTab({
   );
   const [nectarUsed, setNectarUsed] = useState(false);
   const [nectarAssistChecked, setNectarAssistChecked] = useState(false);
-  const [recordDate, setRecordDate] = useState(() => denverYmd());
+  const [recordDate, setRecordDate] = useState(() =>
+    initialDate && initialDate <= denverYmd() ? initialDate : denverYmd(),
+  );
   const [incidentAnswer, setIncidentAnswer] = useState<"yes" | "no" | null>(null);
+  const [overnight, setOvernight] = useState<OvernightAnswer>(null);
 
   // Signature canvas
   const canvasRef  = useRef<HTMLCanvasElement | null>(null);
@@ -336,6 +350,10 @@ function DailyNoteTab({
       toast.error("Answer whether any incidents required an incident report.");
       return;
     }
+    if (!overnight) {
+      toast.error("Answer whether they stayed here overnight.");
+      return;
+    }
     if (!hasSigRef.current) { toast.error("Please sign the daily note before saving."); return; }
 
     let aiFeedback = COMPLETENESS_PASS_FEEDBACK;
@@ -386,6 +404,7 @@ function DailyNoteTab({
           originalDueDate: recordDate < denverToday ? recordDate : null,
           submittedLate: recordDate < denverToday,
           incidentRequired: incidentAnswer === "yes",
+          stayedOvernight: overnight === "yes",
         },
       });
       toast.success("Daily progress note saved.");
@@ -593,6 +612,12 @@ function DailyNoteTab({
           ) : null}
         </div>
 
+        <OvernightQuestion
+          firstName={client.first_name}
+          value={overnight}
+          onChange={setOvernight}
+        />
+
         <div className="space-y-2 rounded-lg border border-border p-3">
           <p className="text-sm font-semibold">Medications</p>
           <GiveMeds clientId={client.id} day={recordDate} serviceContext="HHS" onStatus={onMedStatus} />
@@ -606,7 +631,7 @@ function DailyNoteTab({
           <Button
             className="h-12 w-full bg-emerald-600 text-base font-semibold hover:bg-emerald-700 disabled:cursor-not-allowed disabled:bg-muted disabled:text-muted-foreground"
             onClick={() => handleSubmit()}
-            disabled={!hasGoal || !narrativeOk || aiBusy || !triggersResolved || !finalAttest || (nectarUsed && !nectarAssistChecked) || !medDosesResolved || !incidentAnswer}>
+            disabled={!hasGoal || !narrativeOk || aiBusy || !triggersResolved || !finalAttest || (nectarUsed && !nectarAssistChecked) || !medDosesResolved || !incidentAnswer || !overnight}>
             {aiBusy
               ? <><Loader2 className="mr-2 h-4 w-4 animate-spin" />Checking note…</>
               : <><CheckCircle2 className="mr-2 h-4 w-4" />Save Daily Note</>}

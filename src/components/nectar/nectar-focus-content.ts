@@ -98,16 +98,6 @@ export const NECTAR_FOCUS_CONTENT: Record<string, FocusContent> = {
       "Mark the report reviewed once the SC has been notified or the action plan is documented.",
     ],
   },
-  "daily-logs-returned": {
-    eyebrow: "NECTAR · Daily logs",
-    title: "Returned logs need a fix and resubmit.",
-    why: "A returned log is unbillable evidence until staff repair it — and the clock keeps ticking on the billing cycle.",
-    steps: [
-      "Open each returned log and read the admin denial reason at the top.",
-      "Coach the staff member (or edit on their behalf with attestation) so the fix matches the reason.",
-      "Resubmit — the log will re-enter the standard approval queue.",
-    ],
-  },
   "unsigned-notes": {
     eyebrow: "NECTAR · Records",
     title: "Sign or chase the last 7 days of notes.",
