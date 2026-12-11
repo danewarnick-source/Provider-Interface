@@ -132,9 +132,9 @@ test.describe("Portal View on a phone-sized viewport", () => {
     });
     await expect.poll(async () => scroller.evaluate((el) => el.scrollTop)).toBeGreaterThan(0);
 
-    await page.getByRole("link", { name: /^Daily Logs$/ }).tap();
+    await page.getByRole("link", { name: /^Staff file$/ }).tap();
     await expect.poll(async () => scroller.evaluate((el) => el.scrollTop)).toBe(0);
-    await shot(page, "staff_phone_tab_dailylogs_from_top");
+    await shot(page, "staff_phone_tab_staff_file_from_top");
   });
 });
 

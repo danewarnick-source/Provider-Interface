@@ -2,20 +2,29 @@ import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { requireOrgMembership } from "@/integrations/supabase/require-org";
 import { z } from "zod";
+import { denverYmd } from "@/lib/denver-date";
+import {
+  markOvernight,
+  overnightPlan,
+  requireOvernightConfirmer,
+} from "@/lib/scheduler/overnight.server";
 
 // ---------- Schemas ----------
 const OrgInput = z.object({ organizationId: z.string().uuid() });
 
 // ---------- Daily Records ----------
-// FIX: writes to daily_logs (unified table) instead of hhs_daily_records
-// FIX: accepts signatureDataUrl so HHS hub signature is actually saved
+// The host's daily note (HHS hub). It never marks attendance on its own
+// (Dane, Dec 11, Q2): the host answers "[Name] stayed here overnight", and
+// only yes marks that day Present, signed by the host (overnight.server.ts);
+// an Away day is refused, never overwritten. An approved day's note is
+// locked (Review notes, B17): a change there is the lead's amendment.
 export const saveDailyRecord = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((i) =>
     z.object({
       organizationId:    z.string().uuid(),
       clientId:          z.string().uuid(),
-      recordDate:        z.string(),
+      recordDate:        z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
       narrative:         z.string().min(1).max(8000),
       pcspGoalsAddressed: z.array(z.string().max(500)).max(50).default([]),
       goalIds:           z.array(z.string().uuid()).max(50).default([]),
@@ -27,12 +36,32 @@ export const saveDailyRecord = createServerFn({ method: "POST" })
       originalDueDate:   z.string().nullable().optional(),
       submittedLate:     z.boolean().optional().default(false),
       incidentRequired:  z.boolean(),
+      stayedOvernight:   z.boolean(),
     }).parse(i)
   )
   .handler(async ({ data, context }) => {
     const { supabase, userId } = context;
     if (!supabase || !userId) return null;
     await requireOrgMembership(supabase, userId, data.organizationId, "staff");
+    if (data.recordDate > denverYmd()) throw new Error("You can't write a note for a day that hasn't started.");
+    const admin = (await import("@/integrations/supabase/client.server")).supabaseAdmin;
+    const { data: approved, error: rvErr } = await admin
+      .from("daily_note_reviews")
+      .select("id")
+      .eq("organization_id", data.organizationId)
+      .eq("client_id", data.clientId)
+      .eq("note_date", data.recordDate)
+      .eq("service_code", "HHS")
+      .not("approved_at", "is", null)
+      .limit(1);
+    if (rvErr) throw new Error(rvErr.message);
+    if (approved?.length)
+      throw new Error("This day's note is already approved. Ask your lead to amend it.");
+    const ask = { orgId: data.organizationId, clientId: data.clientId, date: data.recordDate, userId };
+    if (data.stayedOvernight) {
+      await requireOvernightConfirmer(admin, ask);
+      await overnightPlan(admin, ask);
+    }
     const followupTypes = data.incidentRequired ? ["incident_report"] : [];
     const { error, data: row } = await supabase
       .from("daily_logs")
@@ -54,31 +83,11 @@ export const saveDailyRecord = createServerFn({ method: "POST" })
         submitted_late:        data.submittedLate ?? false,
         requires_followup_form: data.incidentRequired,
         followup_form_types:   followupTypes,
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      } as any)
+      })
       .select()
       .single();
     if (error) throw new Error(error.message);
-
-    // A completed daily note always marks that client/date Present.
-    // Reuses hhs_monthly_attendance upsert (same conflict key as setAttendance).
-    const { error: attErr } = await supabase
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      .from("hhs_monthly_attendance" as never)
-      .upsert({
-        organization_id: data.organizationId,
-        client_id: data.clientId,
-        record_date: data.recordDate,
-        presence_status: "Present",
-        away_reason: null,
-        away_category: null,
-        staff_initials_signature: "DN",
-        attestation_accepted: true,
-        provider_id: userId,
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      } as never, { onConflict: "client_id,record_date" });
-    if (attErr) throw new Error(attErr.message);
-
+    if (data.stayedOvernight) await markOvernight(admin, ask);
     return row;
   });
 

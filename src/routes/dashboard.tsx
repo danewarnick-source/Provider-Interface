@@ -231,7 +231,6 @@ type NavItem = {
 const STAFF_NAV: NavItem[] = [
   { to: "/dashboard", label: "My Caseload", icon: LayoutDashboard, exact: true },
   { to: "/dashboard/schedule", label: "Schedule", icon: CalendarDays, feature: "evv_timesheets" },
-  { to: "/dashboard/daily-logs", label: "Daily Logs", icon: ClipboardCheck },
   { to: "/dashboard/my-obligations", label: "Staff file", icon: ClipboardList },
   {
     to: "/dashboard/my-historical-records",
@@ -261,7 +260,7 @@ const ADMIN_NAV: NavItem[] = [
     icon: ClipboardCheck,
     feature: "pcsp",
   },
-  { to: "/dashboard/daily-logs", label: "Daily Logs", icon: ClipboardCheck },
+  { to: "/dashboard/daily-logs", label: "Review notes", icon: ClipboardCheck },
   { to: "/dashboard/evidence", label: "Evidence", icon: FolderCheck, exact: true },
   { to: "/dashboard/summaries", label: "Summaries", icon: FileText },
   {

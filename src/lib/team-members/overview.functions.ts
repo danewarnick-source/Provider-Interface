@@ -87,7 +87,7 @@ const TIMESHEET_SELECT =
   "id, client_id, service_type_code, clock_in_timestamp, clock_out_timestamp, corrected_clock_in, corrected_clock_out, review_status, status, shift_note_text, goals_completed, import_source, staff_confirmed_at, is_out_of_bounds, outside_geofence_reason";
 
 /**
- * The person's caseload the way the Daily Logs page resolves it
+ * The person's caseload the way the phone's missing-notes card resolves it
  * (clients_for_staff: direct assignments + group-home mates). That RPC only
  * answers the person themself or an agency-wide admin; for anyone else fall
  * back to the direct staff_assignments half of the same resolver.

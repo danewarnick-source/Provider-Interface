@@ -1,6 +1,6 @@
 // The home's lead, called "Host" on a host home (teams.manager_id). This is the
 // one record of who leads a home and, on a host home, who the residents live
-// with: Clients, Daily Logs and Finances read it from here. Used by the home page.
+// with: Clients, Review notes and Finances read it from here. Used by the home page.
 import { useEffect, useRef, useState } from "react";
 import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
@@ -85,7 +85,7 @@ export function HomeLeadField(props: {
         {noPeople
           ? `Add the ${label.toLowerCase()} as a team member first.`
           : isHost
-            ? "The host family member the residents live with. Daily Logs and Finances use this."
+            ? "The host family member the residents live with. Review notes and Finances use this."
             : "Approves this home's swaps and fixes, and reviews its notes."}
         {props.leadId && !lead ? " The saved person is no longer an active team member." : ""}
       </p>

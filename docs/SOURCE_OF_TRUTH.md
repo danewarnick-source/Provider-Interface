@@ -28,6 +28,8 @@ Every fact has exactly one owner: one table (or column) and one lib file that re
 | When a team member can work (days off, every other weekend, max hours a week) | `staff_availability` (one row per person; owned by Team members, set by the person on My Schedule › Requests) | `src/lib/scheduler/availability.ts`, `availability.functions.ts` (read by the rules through `rule-staff-facts.server.ts`) |
 | Shift notes and daily notes | `daily_logs` | `src/lib/daily-log-*.ts` |
 | Home-shift notes (per resident per staffed-home shift: goal, other, group, not supported) | `daily_logs` (`scheduled_shift_id`, `entry_kind`, `goal_id`, `group_id`, `original_text`) | `src/lib/scheduler/home-notes.ts`, `home-notes.functions.ts`, `home-shift.server.ts` |
+| Daily note review (per client, day and code: Nectar's draft, the lead's summary, approval, amendments) | `daily_note_reviews` (approving also sets that day's `daily_logs` entries to `approved`) | `src/lib/scheduler/note-review.ts`, `note-review-load.server.ts`, `note-review-write.server.ts` |
+| HHS overnight (the night stayed) | `hhs_monthly_attendance` Present, set only by the host's "stayed here overnight" tap (or covering staff on a host-away day) | `src/lib/scheduler/overnight.server.ts` |
 | Note minimum (words per resident per shift, every staff note) | `org_shift_behavior_settings.note_min_words` (Scheduler › Settings › Notes, owner-only) | `src/lib/note-minimum.ts` (`loadNoteMinWords`), `src/hooks/use-note-min-words.ts` |
 | Incidents | `incident_reports` | `src/lib/incidents.functions.ts` |
 | Progress summaries | `client_progress_summaries` | `src/lib/progress-summar*` |

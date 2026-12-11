@@ -1,8 +1,9 @@
-// "Sent back to you" on the phone (B14): the caller's home-shift entries the
-// lead sent back (daily_logs status 'rejected' with denial_reason; the lead's
-// button is notes review, B16), and Fix entry: the first text is kept in
-// original_text, the new text is saved, the entry returns to
-// pending_approval, and the lead who sent it back is told (no client names).
+// "Sent back to you" on the phone (B14, B16): the caller's entries the lead
+// sent back from the daily note (daily_logs status 'rejected' with
+// denial_reason): home-shift entries and host-home (HHS) daily notes alike.
+// Fix entry edits it in place: the first text is kept in original_text, the
+// new text is saved, the entry returns to pending_approval, and the lead who
+// sent it back is told (no client names) with a link to that daily note.
 // Writes with the caller's login (RLS: update own). Resident first names come
 // from the service role, only for the caller's own entries (staff can't read
 // clients, B13). No Nectar or AI.
@@ -36,7 +37,6 @@ export const mySentBackEntries = createServerFn({ method: "POST" })
       .eq("organization_id", data.organizationId)
       .eq("user_id", ctx.userId)
       .eq("status", "rejected")
-      .not("entry_kind", "is", null)
       .order("log_date");
     if (error) throw new Error(error.message);
     const list = (rows ?? []) as {
@@ -82,7 +82,7 @@ export const fixSentBackEntry = createServerFn({ method: "POST" })
     if (!text) throw new Error("Write the fixed entry first.");
     const { data: row, error } = await ctx.db
       .from("daily_logs")
-      .select("id, narrative, original_text, denied_by, status")
+      .select("id, client_id, log_date, narrative, original_text, denied_by, status")
       .eq("id", data.entryId)
       .eq("organization_id", data.organizationId)
       .eq("user_id", ctx.userId)
@@ -112,7 +112,7 @@ export const fixSentBackEntry = createServerFn({ method: "POST" })
         urgency: "normal",
         title: "A note you sent back was fixed",
         body: "The team member fixed the entry. The original is kept on record.",
-        link_to: "/dashboard/daily-logs",
+        link_to: `/dashboard/daily-logs/${row.client_id}/${row.log_date}`,
       });
     return { ok: true };
   });

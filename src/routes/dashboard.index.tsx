@@ -162,7 +162,7 @@ function ComplianceInbox() {
               size="sm"
               variant="outline"
               className="shrink-0"
-              onClick={() => navigate({ to: "/dashboard/daily-logs" })}
+              onClick={() => navigate({ to: "/dashboard/schedule" })}
             >
               Fix Now <ArrowRight />
             </Button>

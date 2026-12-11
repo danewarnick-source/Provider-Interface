@@ -1,5 +1,5 @@
-// Host-home daily note rule, shared by the Daily Logs page's "Missing entries"
-// list and the team member Overview. Pure: no I/O.
+// Host-home daily note rule, shared by the phone's "Missing daily notes" card
+// (My Schedule › Today) and the team member Overview. Pure: no I/O.
 //
 // A client is on the daily-note model when its active codes include HHS (host
 // home) or RP5 (Exceptional Care Respite With Room and Board — same daily

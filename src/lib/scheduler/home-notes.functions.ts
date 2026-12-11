@@ -7,7 +7,8 @@
 // log_date is the Denver day it was first saved, so entries after midnight
 // file to the next day. A group activity is one row per tagged resident with
 // the same group_id (Dane, Dec 10). Every write needs the caller clocked in
-// to the shift (requireOpenHomePunch). Sent back → Fix entry is
+// to the shift (requireOpenHomePunch); an approved entry is never changed
+// (Review notes, B17). Sent back → Fix entry is
 // home-notes-sent-back.functions.ts. No Nectar or AI.
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
@@ -132,7 +133,8 @@ export const saveHomeEntry = createServerFn({ method: "POST" })
         .from("daily_logs")
         .update({ narrative: data.text, word_count: countNoteWords(data.text) })
         .eq("id", id)
-        .eq("user_id", ctx.userId);
+        .eq("user_id", ctx.userId)
+        .neq("status", "approved");
       if (error) throw new Error(error.message);
       return { id };
     }
@@ -226,7 +228,11 @@ export const markNotSupported = createServerFn({ method: "POST" })
     await onShift(ctx, data.organizationId, data.shiftId, [data.clientId]);
     const id = await findRow(ctx, data.shiftId, data.clientId, "not_supported", null);
     const { error } = id
-      ? await ctx.db.from("daily_logs").update({ narrative: data.reason }).eq("id", id)
+      ? await ctx.db
+          .from("daily_logs")
+          .update({ narrative: data.reason })
+          .eq("id", id)
+          .neq("status", "approved")
       : await ctx.db
           .from("daily_logs")
           .insert(

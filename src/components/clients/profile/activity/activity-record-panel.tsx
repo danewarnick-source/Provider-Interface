@@ -1,5 +1,6 @@
 // The full record behind one timeline entry, in a side panel: labelled facts
-// and the full text. Incidents link to the report in the Incidents queue.
+// and the full text. Incidents link to the report in the Incidents queue;
+// daily notes open that day's daily note (Review notes, B17).
 
 import type { ReactNode } from "react";
 import { useNavigate } from "@tanstack/react-router";
@@ -142,6 +143,20 @@ export function ActivityRecordPanel({
                   }
                 >
                   Open in Incidents
+                </Button>
+              ) : null}
+              {record.kind === "daily_log" && record.row.log_date ? (
+                <Button
+                  variant="outline"
+                  onClick={() =>
+                    navigate({
+                      to: "/dashboard/daily-logs/$clientId/$date",
+                      params: { clientId, date: record.row.log_date! },
+                      search: {},
+                    })
+                  }
+                >
+                  Open daily note
                 </Button>
               ) : null}
             </div>

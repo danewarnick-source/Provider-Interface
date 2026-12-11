@@ -1,5 +1,6 @@
-// "Sent back to you" on My Schedule › Today (B14): home-shift entries the
-// lead sent back, with their reason. Fix entry opens the text; Send to your
+// "Sent back to you" on My Schedule › Today (B14, B16): entries the lead sent
+// back from the daily note (home-shift entries and host-home daily notes),
+// with their reason. Fix entry opens the text; Send to your
 // lead saves it and returns it for review, keeping the original on record
 // (home-notes-sent-back.functions.ts). Hidden when nothing is waiting.
 import { useState } from "react";

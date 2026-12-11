@@ -98,7 +98,7 @@ export const planNectarGuide = createServerFn({ method: "POST" })
     const staffHint = isStaff
       ? `
 Staff goals map to staff screens only:
-- writing / opening a daily note or host-home note → nav.home or nav.daily-logs or staff.daily-note
+- writing / opening a daily note or host-home note → nav.home or staff.daily-note
 - caseload, assigned clients, HHS person → nav.home or staff.caseload
 - clock in, clock out, punch pad, time clock → nav.schedule or nav.home
 - trainings, launchpad → nav.courses or nav.hive-training

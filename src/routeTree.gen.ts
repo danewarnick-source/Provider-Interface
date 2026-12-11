@@ -53,7 +53,6 @@ import { Route as DashboardCommandCenterRouteImport } from './routes/dashboard.c
 import { Route as DashboardCompanyObligationsRouteImport } from './routes/dashboard.company-obligations'
 import { Route as DashboardComplianceRouteImport } from './routes/dashboard.compliance'
 import { Route as DashboardComplianceDeskRouteImport } from './routes/dashboard.compliance-desk'
-import { Route as DashboardDailyLogsRouteImport } from './routes/dashboard.daily-logs'
 import { Route as DashboardDeadlinesRouteImport } from './routes/dashboard.deadlines'
 import { Route as DashboardEvidenceRouteImport } from './routes/dashboard.evidence'
 import { Route as DashboardEvvArchiveRouteImport } from './routes/dashboard.evv-archive'
@@ -111,6 +110,7 @@ import { Route as DashboardClientsClientIdRouteImport } from './routes/dashboard
 import { Route as DashboardClientsNewRouteImport } from './routes/dashboard.clients.new'
 import { Route as DashboardClientsPendingRouteImport } from './routes/dashboard.clients.pending'
 import { Route as DashboardClientsRhsBoardRouteImport } from './routes/dashboard.clients.rhs-board'
+import { Route as DashboardDailyLogsIndexRouteImport } from './routes/dashboard.daily-logs.index'
 import { Route as DashboardEmployeesIndexRouteImport } from './routes/dashboard.employees.index'
 import { Route as DashboardEmployeesStaffIdRouteImport } from './routes/dashboard.employees.$staffId'
 import { Route as DashboardEmployeesHireDatesRouteImport } from './routes/dashboard.employees.hire-dates'
@@ -188,6 +188,7 @@ import { Route as ApiPublicHooksSchedulerTickRouteImport } from './routes/api/pu
 import { Route as ApiPublicWebhooksStripeRouteImport } from './routes/api/public/webhooks/stripe'
 import { Route as DashboardComplianceCertReviewCompletionIdRouteImport } from './routes/dashboard.compliance_.cert-review.$completionId'
 import { Route as DashboardCoursesPolicyDocumentIdRouteImport } from './routes/dashboard.courses.policy.$documentId'
+import { Route as DashboardDailyLogsClientIdDateRouteImport } from './routes/dashboard.daily-logs.$clientId.$date'
 import { Route as DashboardFormsFormIdEditRouteImport } from './routes/dashboard.forms.$formId.edit'
 import { Route as DashboardFormsFormIdFillRouteImport } from './routes/dashboard.forms.$formId.fill'
 import { Route as DashboardFormsFormIdSubmissionsRouteImport } from './routes/dashboard.forms.$formId.submissions'
@@ -424,11 +425,6 @@ const DashboardComplianceRoute = DashboardComplianceRouteImport.update({
 const DashboardComplianceDeskRoute = DashboardComplianceDeskRouteImport.update({
   id: '/compliance-desk',
   path: '/compliance-desk',
-  getParentRoute: () => DashboardRoute,
-} as any)
-const DashboardDailyLogsRoute = DashboardDailyLogsRouteImport.update({
-  id: '/daily-logs',
-  path: '/daily-logs',
   getParentRoute: () => DashboardRoute,
 } as any)
 const DashboardDeadlinesRoute = DashboardDeadlinesRouteImport.update({
@@ -730,6 +726,11 @@ const DashboardClientsRhsBoardRoute =
     path: '/rhs-board',
     getParentRoute: () => DashboardClientsRoute,
   } as any)
+const DashboardDailyLogsIndexRoute = DashboardDailyLogsIndexRouteImport.update({
+  id: '/daily-logs/',
+  path: '/daily-logs/',
+  getParentRoute: () => DashboardRoute,
+} as any)
 const DashboardEmployeesIndexRoute = DashboardEmployeesIndexRouteImport.update({
   id: '/employees/',
   path: '/employees/',
@@ -1167,6 +1168,12 @@ const DashboardCoursesPolicyDocumentIdRoute =
     path: '/courses/policy/$documentId',
     getParentRoute: () => DashboardRoute,
   } as any)
+const DashboardDailyLogsClientIdDateRoute =
+  DashboardDailyLogsClientIdDateRouteImport.update({
+    id: '/daily-logs/$clientId/$date',
+    path: '/daily-logs/$clientId/$date',
+    getParentRoute: () => DashboardRoute,
+  } as any)
 const DashboardFormsFormIdEditRoute =
   DashboardFormsFormIdEditRouteImport.update({
     id: '/$formId/edit',
@@ -1288,7 +1295,6 @@ export interface FileRoutesByFullPath {
   '/dashboard/company-obligations': typeof DashboardCompanyObligationsRoute
   '/dashboard/compliance': typeof DashboardComplianceRoute
   '/dashboard/compliance-desk': typeof DashboardComplianceDeskRoute
-  '/dashboard/daily-logs': typeof DashboardDailyLogsRoute
   '/dashboard/deadlines': typeof DashboardDeadlinesRoute
   '/dashboard/evidence': typeof DashboardEvidenceRoute
   '/dashboard/evv-archive': typeof DashboardEvvArchiveRoute
@@ -1411,6 +1417,7 @@ export interface FileRoutesByFullPath {
   '/e2e/hhs-hub/$clientId': typeof E2eHhsHubClientIdRoute
   '/dashboard/billing/': typeof DashboardBillingIndexRoute
   '/dashboard/clients/': typeof DashboardClientsIndexRoute
+  '/dashboard/daily-logs/': typeof DashboardDailyLogsIndexRoute
   '/dashboard/employees/': typeof DashboardEmployeesIndexRoute
   '/dashboard/financial/': typeof DashboardFinancialIndexRoute
   '/dashboard/forms/': typeof DashboardFormsIndexRoute
@@ -1426,6 +1433,7 @@ export interface FileRoutesByFullPath {
   '/api/public/webhooks/stripe': typeof ApiPublicWebhooksStripeRoute
   '/dashboard/compliance/cert-review/$completionId': typeof DashboardComplianceCertReviewCompletionIdRoute
   '/dashboard/courses/policy/$documentId': typeof DashboardCoursesPolicyDocumentIdRoute
+  '/dashboard/daily-logs/$clientId/$date': typeof DashboardDailyLogsClientIdDateRoute
   '/dashboard/forms/$formId/edit': typeof DashboardFormsFormIdEditRoute
   '/dashboard/forms/$formId/fill': typeof DashboardFormsFormIdFillRoute
   '/dashboard/forms/$formId/submissions': typeof DashboardFormsFormIdSubmissionsRoute
@@ -1477,7 +1485,6 @@ export interface FileRoutesByTo {
   '/dashboard/company-obligations': typeof DashboardCompanyObligationsRoute
   '/dashboard/compliance': typeof DashboardComplianceRoute
   '/dashboard/compliance-desk': typeof DashboardComplianceDeskRoute
-  '/dashboard/daily-logs': typeof DashboardDailyLogsRoute
   '/dashboard/deadlines': typeof DashboardDeadlinesRoute
   '/dashboard/evidence': typeof DashboardEvidenceRoute
   '/dashboard/evv-archive': typeof DashboardEvvArchiveRoute
@@ -1597,6 +1604,7 @@ export interface FileRoutesByTo {
   '/e2e/hhs-hub/$clientId': typeof E2eHhsHubClientIdRoute
   '/dashboard/billing': typeof DashboardBillingIndexRoute
   '/dashboard/clients': typeof DashboardClientsIndexRoute
+  '/dashboard/daily-logs': typeof DashboardDailyLogsIndexRoute
   '/dashboard/employees': typeof DashboardEmployeesIndexRoute
   '/dashboard/financial': typeof DashboardFinancialIndexRoute
   '/dashboard/forms': typeof DashboardFormsIndexRoute
@@ -1612,6 +1620,7 @@ export interface FileRoutesByTo {
   '/api/public/webhooks/stripe': typeof ApiPublicWebhooksStripeRoute
   '/dashboard/compliance/cert-review/$completionId': typeof DashboardComplianceCertReviewCompletionIdRoute
   '/dashboard/courses/policy/$documentId': typeof DashboardCoursesPolicyDocumentIdRoute
+  '/dashboard/daily-logs/$clientId/$date': typeof DashboardDailyLogsClientIdDateRoute
   '/dashboard/forms/$formId/edit': typeof DashboardFormsFormIdEditRoute
   '/dashboard/forms/$formId/fill': typeof DashboardFormsFormIdFillRoute
   '/dashboard/forms/$formId/submissions': typeof DashboardFormsFormIdSubmissionsRoute
@@ -1669,7 +1678,6 @@ export interface FileRoutesById {
   '/dashboard/company-obligations': typeof DashboardCompanyObligationsRoute
   '/dashboard/compliance': typeof DashboardComplianceRoute
   '/dashboard/compliance-desk': typeof DashboardComplianceDeskRoute
-  '/dashboard/daily-logs': typeof DashboardDailyLogsRoute
   '/dashboard/deadlines': typeof DashboardDeadlinesRoute
   '/dashboard/evidence': typeof DashboardEvidenceRoute
   '/dashboard/evv-archive': typeof DashboardEvvArchiveRoute
@@ -1792,6 +1800,7 @@ export interface FileRoutesById {
   '/e2e/hhs-hub/$clientId': typeof E2eHhsHubClientIdRoute
   '/dashboard/billing/': typeof DashboardBillingIndexRoute
   '/dashboard/clients/': typeof DashboardClientsIndexRoute
+  '/dashboard/daily-logs/': typeof DashboardDailyLogsIndexRoute
   '/dashboard/employees/': typeof DashboardEmployeesIndexRoute
   '/dashboard/financial/': typeof DashboardFinancialIndexRoute
   '/dashboard/forms/': typeof DashboardFormsIndexRoute
@@ -1807,6 +1816,7 @@ export interface FileRoutesById {
   '/api/public/webhooks/stripe': typeof ApiPublicWebhooksStripeRoute
   '/dashboard/compliance_/cert-review/$completionId': typeof DashboardComplianceCertReviewCompletionIdRoute
   '/dashboard/courses/policy/$documentId': typeof DashboardCoursesPolicyDocumentIdRoute
+  '/dashboard/daily-logs/$clientId/$date': typeof DashboardDailyLogsClientIdDateRoute
   '/dashboard/forms/$formId/edit': typeof DashboardFormsFormIdEditRoute
   '/dashboard/forms/$formId/fill': typeof DashboardFormsFormIdFillRoute
   '/dashboard/forms/$formId/submissions': typeof DashboardFormsFormIdSubmissionsRoute
@@ -1865,7 +1875,6 @@ export interface FileRouteTypes {
     | '/dashboard/company-obligations'
     | '/dashboard/compliance'
     | '/dashboard/compliance-desk'
-    | '/dashboard/daily-logs'
     | '/dashboard/deadlines'
     | '/dashboard/evidence'
     | '/dashboard/evv-archive'
@@ -1988,6 +1997,7 @@ export interface FileRouteTypes {
     | '/e2e/hhs-hub/$clientId'
     | '/dashboard/billing/'
     | '/dashboard/clients/'
+    | '/dashboard/daily-logs/'
     | '/dashboard/employees/'
     | '/dashboard/financial/'
     | '/dashboard/forms/'
@@ -2003,6 +2013,7 @@ export interface FileRouteTypes {
     | '/api/public/webhooks/stripe'
     | '/dashboard/compliance/cert-review/$completionId'
     | '/dashboard/courses/policy/$documentId'
+    | '/dashboard/daily-logs/$clientId/$date'
     | '/dashboard/forms/$formId/edit'
     | '/dashboard/forms/$formId/fill'
     | '/dashboard/forms/$formId/submissions'
@@ -2054,7 +2065,6 @@ export interface FileRouteTypes {
     | '/dashboard/company-obligations'
     | '/dashboard/compliance'
     | '/dashboard/compliance-desk'
-    | '/dashboard/daily-logs'
     | '/dashboard/deadlines'
     | '/dashboard/evidence'
     | '/dashboard/evv-archive'
@@ -2174,6 +2184,7 @@ export interface FileRouteTypes {
     | '/e2e/hhs-hub/$clientId'
     | '/dashboard/billing'
     | '/dashboard/clients'
+    | '/dashboard/daily-logs'
     | '/dashboard/employees'
     | '/dashboard/financial'
     | '/dashboard/forms'
@@ -2189,6 +2200,7 @@ export interface FileRouteTypes {
     | '/api/public/webhooks/stripe'
     | '/dashboard/compliance/cert-review/$completionId'
     | '/dashboard/courses/policy/$documentId'
+    | '/dashboard/daily-logs/$clientId/$date'
     | '/dashboard/forms/$formId/edit'
     | '/dashboard/forms/$formId/fill'
     | '/dashboard/forms/$formId/submissions'
@@ -2245,7 +2257,6 @@ export interface FileRouteTypes {
     | '/dashboard/company-obligations'
     | '/dashboard/compliance'
     | '/dashboard/compliance-desk'
-    | '/dashboard/daily-logs'
     | '/dashboard/deadlines'
     | '/dashboard/evidence'
     | '/dashboard/evv-archive'
@@ -2368,6 +2379,7 @@ export interface FileRouteTypes {
     | '/e2e/hhs-hub/$clientId'
     | '/dashboard/billing/'
     | '/dashboard/clients/'
+    | '/dashboard/daily-logs/'
     | '/dashboard/employees/'
     | '/dashboard/financial/'
     | '/dashboard/forms/'
@@ -2383,6 +2395,7 @@ export interface FileRouteTypes {
     | '/api/public/webhooks/stripe'
     | '/dashboard/compliance_/cert-review/$completionId'
     | '/dashboard/courses/policy/$documentId'
+    | '/dashboard/daily-logs/$clientId/$date'
     | '/dashboard/forms/$formId/edit'
     | '/dashboard/forms/$formId/fill'
     | '/dashboard/forms/$formId/submissions'
@@ -2750,13 +2763,6 @@ declare module '@tanstack/react-router' {
       path: '/compliance-desk'
       fullPath: '/dashboard/compliance-desk'
       preLoaderRoute: typeof DashboardComplianceDeskRouteImport
-      parentRoute: typeof DashboardRoute
-    }
-    '/dashboard/daily-logs': {
-      id: '/dashboard/daily-logs'
-      path: '/daily-logs'
-      fullPath: '/dashboard/daily-logs'
-      preLoaderRoute: typeof DashboardDailyLogsRouteImport
       parentRoute: typeof DashboardRoute
     }
     '/dashboard/deadlines': {
@@ -3157,6 +3163,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/dashboard/clients/rhs-board'
       preLoaderRoute: typeof DashboardClientsRhsBoardRouteImport
       parentRoute: typeof DashboardClientsRoute
+    }
+    '/dashboard/daily-logs/': {
+      id: '/dashboard/daily-logs/'
+      path: '/daily-logs'
+      fullPath: '/dashboard/daily-logs/'
+      preLoaderRoute: typeof DashboardDailyLogsIndexRouteImport
+      parentRoute: typeof DashboardRoute
     }
     '/dashboard/employees/': {
       id: '/dashboard/employees/'
@@ -3697,6 +3710,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof DashboardCoursesPolicyDocumentIdRouteImport
       parentRoute: typeof DashboardRoute
     }
+    '/dashboard/daily-logs/$clientId/$date': {
+      id: '/dashboard/daily-logs/$clientId/$date'
+      path: '/daily-logs/$clientId/$date'
+      fullPath: '/dashboard/daily-logs/$clientId/$date'
+      preLoaderRoute: typeof DashboardDailyLogsClientIdDateRouteImport
+      parentRoute: typeof DashboardRoute
+    }
     '/dashboard/forms/$formId/edit': {
       id: '/dashboard/forms/$formId/edit'
       path: '/$formId/edit'
@@ -4059,7 +4079,6 @@ interface DashboardRouteChildren {
   DashboardCompanyObligationsRoute: typeof DashboardCompanyObligationsRoute
   DashboardComplianceRoute: typeof DashboardComplianceRoute
   DashboardComplianceDeskRoute: typeof DashboardComplianceDeskRoute
-  DashboardDailyLogsRoute: typeof DashboardDailyLogsRoute
   DashboardDeadlinesRoute: typeof DashboardDeadlinesRoute
   DashboardEvidenceRoute: typeof DashboardEvidenceRoute
   DashboardEvvArchiveRoute: typeof DashboardEvvArchiveRoute
@@ -4116,12 +4135,14 @@ interface DashboardRouteChildren {
   DashboardShiftShiftIdRoute: typeof DashboardShiftShiftIdRoute
   DashboardTeamMembersStaffIdRoute: typeof DashboardTeamMembersStaffIdRoute
   DashboardWorkspaceClientIdRoute: typeof DashboardWorkspaceClientIdRoute
+  DashboardDailyLogsIndexRoute: typeof DashboardDailyLogsIndexRoute
   DashboardEmployeesIndexRoute: typeof DashboardEmployeesIndexRoute
   DashboardHiveTrainingIndexRoute: typeof DashboardHiveTrainingIndexRoute
   DashboardHomesIndexRoute: typeof DashboardHomesIndexRoute
   DashboardTeamMembersIndexRoute: typeof DashboardTeamMembersIndexRoute
   DashboardComplianceCertReviewCompletionIdRoute: typeof DashboardComplianceCertReviewCompletionIdRoute
   DashboardCoursesPolicyDocumentIdRoute: typeof DashboardCoursesPolicyDocumentIdRoute
+  DashboardDailyLogsClientIdDateRoute: typeof DashboardDailyLogsClientIdDateRoute
   DashboardHiveTrainingCourseAssignmentIdRoute: typeof DashboardHiveTrainingCourseAssignmentIdRoute
   DashboardMyObligationsCourseInstanceIdRoute: typeof DashboardMyObligationsCourseInstanceIdRoute
   DashboardSchedulerHomesTeamIdRoute: typeof DashboardSchedulerHomesTeamIdRoute
@@ -4142,7 +4163,6 @@ const DashboardRouteChildren: DashboardRouteChildren = {
   DashboardCompanyObligationsRoute: DashboardCompanyObligationsRoute,
   DashboardComplianceRoute: DashboardComplianceRoute,
   DashboardComplianceDeskRoute: DashboardComplianceDeskRoute,
-  DashboardDailyLogsRoute: DashboardDailyLogsRoute,
   DashboardDeadlinesRoute: DashboardDeadlinesRoute,
   DashboardEvidenceRoute: DashboardEvidenceRoute,
   DashboardEvvArchiveRoute: DashboardEvvArchiveRoute,
@@ -4200,6 +4220,7 @@ const DashboardRouteChildren: DashboardRouteChildren = {
   DashboardShiftShiftIdRoute: DashboardShiftShiftIdRoute,
   DashboardTeamMembersStaffIdRoute: DashboardTeamMembersStaffIdRoute,
   DashboardWorkspaceClientIdRoute: DashboardWorkspaceClientIdRoute,
+  DashboardDailyLogsIndexRoute: DashboardDailyLogsIndexRoute,
   DashboardEmployeesIndexRoute: DashboardEmployeesIndexRoute,
   DashboardHiveTrainingIndexRoute: DashboardHiveTrainingIndexRoute,
   DashboardHomesIndexRoute: DashboardHomesIndexRoute,
@@ -4207,6 +4228,7 @@ const DashboardRouteChildren: DashboardRouteChildren = {
   DashboardComplianceCertReviewCompletionIdRoute:
     DashboardComplianceCertReviewCompletionIdRoute,
   DashboardCoursesPolicyDocumentIdRoute: DashboardCoursesPolicyDocumentIdRoute,
+  DashboardDailyLogsClientIdDateRoute: DashboardDailyLogsClientIdDateRoute,
   DashboardHiveTrainingCourseAssignmentIdRoute:
     DashboardHiveTrainingCourseAssignmentIdRoute,
   DashboardMyObligationsCourseInstanceIdRoute:

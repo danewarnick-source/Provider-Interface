@@ -1,6 +1,6 @@
 # B16 + B17 plan: Review notes and the Daily note
 
-Status: **approved Dec 11, 2026, yes to all 5.** Applied: `20261211003849_notes_daily_note_reviews`. Spec: `docs/demos/daily-notes.html` › Office › Review notes, Daily note. Step text: PART-B.md › B16, B17. **Cut:** day programs, vans, DSG, the house log (so the van groups, the program log, the van record and the "missing start time" test don't apply).
+Status: **approved Dec 11, 2026, yes to all 5. Built Dec 11 (branch claude/busy-cray-w323d6; see PROGRESS.md).** Applied: `20261211003849_notes_daily_note_reviews`. Spec: `docs/demos/daily-notes.html` › Office › Review notes, Daily note. Step text: PART-B.md › B16, B17. **Cut:** day programs, vans, DSG, the house log (so the van groups, the program log, the van record and the "missing start time" test don't apply).
 
 ## 1. Job
 By noon, the home's lead checks yesterday's notes without opening each one. They read one note per client per day, send back what's thin, and approve it.
