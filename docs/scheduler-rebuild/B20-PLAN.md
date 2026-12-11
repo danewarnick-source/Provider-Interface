@@ -1,6 +1,6 @@
-# B20 — Removals (plan, awaiting Dane)
+# B20 — Removals
 
-Status: **plan, waiting for approval** (Dane said "start B20" on Dec 11 after #524 merged).
+Status: **approved Dec 11 and built.** Dane: delete the drafts; no awake-overnight step for SLH/SLN; don't build van transport; add the database lock.
 
 PART-B listed what B20 drops. Checked against the live DB and the code on Dec 11:
 
