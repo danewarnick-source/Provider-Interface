@@ -2,7 +2,7 @@
 
 Read this before planning or building anything. Update it at the end of every session ("update the roadmap and decisions, then commit"). Owner decisions are in `docs/decisions.md`.
 
-**Next up:** B16 + B17 (Review notes + the Daily note) are built on `claude/busy-cray-w323d6`, awaiting the PR and Dane's preview check (`docs/scheduler-rebuild/PROGRESS.md`). B14 + B18 are live (PR #523). Then B20 (removals, only on "Run B20").
+**Next up:** B20 (removals) plan is written (`docs/scheduler-rebuild/B20-PLAN.md`), waiting for Dane. B16 + B17 are live (PR #524). After B20 the scheduler rebuild is done; follow-ups: SLH/SLN awake-overnight confirmation, a missed home-shift punch, offline clock-in.
 
 ## The vision (Dane, Nov 13, 2026)
 - **One platform for Utah DSPD providers, built for the admin side first.** Staff screens exist to feed admins clean records.
