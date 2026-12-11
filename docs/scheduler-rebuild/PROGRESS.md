@@ -177,3 +177,9 @@ When `main` (or `staging`) is merged into `scheduler-rebuild-a`, update CLAUDE.m
 - Pure + tested: `note-review.test.ts` (status, contract check, host-away rule, entries, approve problem; amendment shape from `note-amendments.ts`; overnight action from `overnight.ts`), `note-draft.test.ts` (draft guard, prompt, parse).
 - Decisions made: Ready on RHS needs the lead's saved summary (so "Approve N ready" never approves an RHS day without one); imported entries still awaiting the staff member's signature fail "Staff name(s)"; Missing info shows its first failing check under the pill; a host is not shown Review notes for their own home unless assigned it; covered host-away days with no time off coverage set count as covered.
 - Notes for later prompts: nothing in the DB stops a staff member editing their own approved `daily_logs` row directly (RLS "update own"); every app path refuses it. Absent days aren't approved (nothing to bill). `hhs_daily_records_v` still counts notes in any status.
+
+## B20 — Removals — BUILT (branch claude/busy-cray-w323d6)
+- Plan: `B20-PLAN.md` (Dane, Dec 11). Applied live: `20261211013201_scheduler_b20_drop_slh_drafts_and_lock_approved_notes.sql` (198 SLH/SLN drafts deleted, approved-note lock trigger on `daily_logs`). **Phase B after merge, not applied:** `20261211013300_scheduler_b_drop_shift_code_id.sql`.
+- Code: the shift page (`dashboard.shift.$shiftId.tsx`) reads `service_code` instead of the `code_id` join; RHS is the continuous code; `shift_reports` no longer gets `code_id`.
+- Kept (still in use or not replaced): `claim_requested_by`, `location_coverage_requirements`, `is_awake_overnight` (Dane: no awake step), `day_program_transport` (Dane: no van build).
+- Scheduler rebuild (Part B) is done. Follow-ups: a missed home-shift punch with no client; offline clock-in.
