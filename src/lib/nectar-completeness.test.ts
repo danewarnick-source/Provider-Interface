@@ -1,6 +1,5 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { NECTAR_DRAFT_MIN_WORDS } from "./nectar-note-gate.ts";
 import {
   COMPLETENESS_PASS_FEEDBACK,
   completenessFromChecks,
@@ -13,14 +12,14 @@ const THIRTY =
   "Staff prompted Blake to wash his hands before lunch. Blake said no at first then washed them with one reminder and sat down to eat his sandwich after staff offered a choice.";
 
 describe("nectar-completeness", () => {
-  it("fails word count under 30 and passes at 30", () => {
-    const short = localWordCountCheck("only nine words in this short note here");
+  it("checks the word count against the agency minimum it is given", () => {
+    const short = localWordCountCheck("only eight words in this short note here", 20);
     assert.equal(short.passed, false);
-    assert.match(short.message, /at least 30/);
+    assert.match(short.message, /at least 20/);
 
-    const ok = localWordCountCheck(THIRTY);
-    assert.equal(ok.passed, true);
-    assert.ok(ok.message.includes(String(NECTAR_DRAFT_MIN_WORDS)) || /Word count met/.test(ok.message));
+    assert.equal(localWordCountCheck(THIRTY, 20).passed, true);
+    assert.match(localWordCountCheck(THIRTY, 20).message, /Word count met/);
+    assert.equal(localWordCountCheck(THIRTY, 40).passed, false);
   });
 
   it("parses NECTAR payload into the three model checks only", () => {
@@ -40,11 +39,15 @@ describe("nectar-completeness", () => {
   });
 
   it("merges local word count with NECTAR checks and names each failure", () => {
-    const result = mergeLocalAndNectarChecks(THIRTY, [
-      { key: "client_referenced", passed: true, message: "ok" },
-      { key: "support_provided", passed: false, message: "Describe the support you provided." },
-      { key: "client_response", passed: false, message: "Describe how the client responded." },
-    ]);
+    const result = mergeLocalAndNectarChecks(
+      THIRTY,
+      [
+        { key: "client_referenced", passed: true, message: "ok" },
+        { key: "support_provided", passed: false, message: "Describe the support you provided." },
+        { key: "client_response", passed: false, message: "Describe how the client responded." },
+      ],
+      20,
+    );
     assert.equal(result.status, "Flagged");
     const failedKeys = result.checks.filter((c) => !c.passed).map((c) => c.key);
     assert.deepEqual(failedKeys, ["support_provided", "client_response"]);

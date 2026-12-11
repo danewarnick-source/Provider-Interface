@@ -43,7 +43,8 @@ import { EvvConsentGate } from "@/components/evv/consent-gate";
 import { evaluateShiftNote } from "@/lib/ai-coach.functions";
 import { NectarShiftNoteDraft } from "@/components/nectar/nectar-shift-note-draft";
 import { NectarCompletenessErrors } from "@/components/nectar/nectar-completeness-errors";
-import { NECTAR_DRAFT_MIN_WORDS, countNoteWords } from "@/lib/nectar-note-gate";
+import { countNoteWords } from "@/lib/nectar-note-gate";
+import { useNoteMinWords } from "@/hooks/use-note-min-words";
 import {
   type CompletenessItem,
   COMPLETENESS_PASS_FEEDBACK,
@@ -184,6 +185,7 @@ export function PunchPad({
 
   const { user } = useAuth();
   const { data: org } = useCurrentOrg();
+  const minWords = useNoteMinWords();
   const qc = useQueryClient();
   const { passed: hasPassedLaunchpad, blocked: launchpadBlocked } = useHasPassedLaunchpad();
 
@@ -952,7 +954,7 @@ export function PunchPad({
   const wordCount = useMemo(() => countNoteWords(narrative), [narrative]);
 
   const hasGoalSelected    = baselineChecked || Object.values(checkedGoals).some(Boolean);
-  const narrativeOk        = wordCount >= NECTAR_DRAFT_MIN_WORDS;
+  const narrativeOk        = wordCount >= minWords;
   const liveDurationMs = active
     ? Math.max(0, now - new Date(active.clock_in_timestamp).getTime())
     : 0;
@@ -1097,7 +1099,7 @@ export function PunchPad({
           key: "short-note",
           type: "narrative_too_short",
           severity: "hard",
-          message: `Progress note is ${wordCount} words — write at least ${NECTAR_DRAFT_MIN_WORDS}.`,
+          message: `Progress note is ${wordCount} words — write at least ${minWords}.`,
           fix: { label: "Expand note" },
         });
       }
@@ -1675,7 +1677,7 @@ export function PunchPad({
     }
     if (!narrativeOk) {
       setShowNarrativeError(true);
-      setCompletenessErrors([localWordCountCheck(narrative)]);
+      setCompletenessErrors([localWordCountCheck(narrative, minWords)]);
       return;
     }
     if (!triggersResolved) {
@@ -1745,7 +1747,7 @@ export function PunchPad({
 
 
 
-    // One completeness gate on Submit: local 30-word check, then NECTAR for
+    // One completeness gate on Submit: local word-minimum check, then NECTAR for
     // client / support / response. Fail stays on the form. No exception path.
     let aiVerdictFeedback = COMPLETENESS_PASS_FEEDBACK;
     setAiBusy(true);
@@ -1759,6 +1761,7 @@ export function PunchPad({
 
       const verdict = await evaluateShiftNote({
         data: {
+          organizationId: org?.organization_id ?? "",
           narrative: narrative.trim(),
           goals: selectedGoalsForAi,
           clientFirstName: clientFirst,
@@ -2119,7 +2122,7 @@ export function PunchPad({
                 — at clock-out you'll need:
               </p>
               <ul className="mt-1 space-y-0.5 text-[12px] leading-snug text-[color:var(--navy-900)]/90">
-                <li>• A progress note (50-word minimum, objective)</li>
+                <li>• A progress note ({minWords}-word minimum, objective)</li>
                 <li>• At least one goal support checked
                   {supportOptions.length
                     ? ` (${supportOptions.length} for ${serviceCode})`
@@ -2681,7 +2684,7 @@ export function PunchPad({
                   />
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <div className={`text-xs font-medium ${narrativeOk ? "text-emerald-600" : "text-muted-foreground"}`}>
-                      Word Count: {wordCount} / {NECTAR_DRAFT_MIN_WORDS} words minimum
+                      Word Count: {wordCount} / {minWords} words minimum
                     </div>
                     {speechSupported && (
                       <Button
@@ -2698,7 +2701,7 @@ export function PunchPad({
                   </div>
                   {showNarrativeError && !narrativeOk && (
                     <div className="rounded-md border border-rose-500/40 bg-rose-500/10 px-3 py-2 text-xs text-rose-700 dark:text-rose-300">
-                      Your progress note must be at least {NECTAR_DRAFT_MIN_WORDS} words and describe how you supported the person.
+                      Your progress note must be at least {minWords} words and describe how you supported the person.
                     </div>
                   )}
                   <NectarShiftNoteDraft

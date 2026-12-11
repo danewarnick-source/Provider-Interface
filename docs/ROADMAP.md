@@ -2,7 +2,7 @@
 
 Read this before planning or building anything. Update it at the end of every session ("update the roadmap and decisions, then commit"). Owner decisions are in `docs/decisions.md`.
 
-**Next up:** B13 (Phone: Requests and Me) is built on branch `claude/busy-cray-w323d6`, committed locally, awaiting its PR and Dane's check on the preview (`docs/scheduler-rebuild/PROGRESS.md` › B13). After merge: apply Phase B `20261210221900_scheduler_b_drop_open_swap_read` when Dane says so. B12 is live (PR #519); the re-confirm trigger and the Add-a-punch change are on this branch.
+**Next up:** B14 + B18 (phone home notes and clock-out, Note settings) are built on `claude/busy-cray-w323d6`, awaiting a PR (`docs/scheduler-rebuild/PROGRESS.md` › B14). B13 is live (PR #520); its Phase B is applied. Then B16+B17 (notes review + daily note), then B20 (removals, only on "Run B20").
 
 ## The vision (Dane, Nov 13, 2026)
 - **One platform for Utah DSPD providers, built for the admin side first.** Staff screens exist to feed admins clean records.

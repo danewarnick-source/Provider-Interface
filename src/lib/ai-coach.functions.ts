@@ -10,6 +10,7 @@ import {
   mergeLocalAndNectarChecks,
   parseNectarCompletenessPayload,
 } from "@/lib/nectar-completeness";
+import { loadNoteMinWords } from "@/lib/note-minimum";
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
@@ -27,6 +28,8 @@ export interface ScanResult {
 // ─── Helpers ──────────────────────────────────────────────────────────────────
 
 interface CoachInput {
+  /** The agency whose note minimum (Scheduling settings › Notes) the word count uses. */
+  organizationId: string;
   narrative: string;
   goals: string[];
   clientFirstName: string;
@@ -48,7 +51,11 @@ function validateCoach(input: unknown): CoachInput {
   if (narrative.length === 0 || narrative.length > 8000) {
     throw new Error("Narrative must be 1–8000 characters.");
   }
-  return { narrative, goals, clientFirstName, serviceCode };
+  const organizationId = typeof i.organizationId === "string" ? i.organizationId : "";
+  if (!/^[0-9a-f-]{36}$/i.test(organizationId)) {
+    throw new Error("Pick your agency, then try again.");
+  }
+  return { organizationId, narrative, goals, clientFirstName, serviceCode };
 }
 
 interface ScanInput {
@@ -99,8 +106,9 @@ async function callAI(system: string, user: string): Promise<string> {
 export const evaluateShiftNote = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator(validateCoach)
-  .handler(async ({ data }): Promise<CoachResult> => {
-    const wordCheck = localWordCountCheck(data.narrative);
+  .handler(async ({ data, context }): Promise<CoachResult> => {
+    const minWords = await loadNoteMinWords(context.supabase, data.organizationId);
+    const wordCheck = localWordCountCheck(data.narrative, minWords);
     if (!wordCheck.passed) {
       return {
         status: "Flagged",
@@ -144,7 +152,7 @@ ${data.narrative}
     }
 
     const nectarChecks: CompletenessItem[] = parseNectarCompletenessPayload(parsed);
-    return mergeLocalAndNectarChecks(data.narrative, nectarChecks);
+    return mergeLocalAndNectarChecks(data.narrative, nectarChecks, minWords);
   });
 
 // ─── Draft Assist — expand shorthand/voice into a compliant draft note ───────

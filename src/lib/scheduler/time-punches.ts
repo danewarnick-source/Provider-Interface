@@ -19,7 +19,8 @@ import { dayKey } from "./time.ts";
 export type TimePunch = {
   id: string;
   staff_id: string;
-  client_id: string;
+  /** Null on a home-shift punch (B14); the shift names the home. */
+  client_id: string | null;
   service_type_code: string;
   scheduled_shift_id: string | null;
   clock_in_timestamp: string;

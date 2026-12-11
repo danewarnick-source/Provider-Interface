@@ -1,9 +1,10 @@
 // One shift on My Schedule › Schedule (B12): time, place, code and its state
 // (Confirmed ✓, Called out, or a Confirm button). Tapping the row opens the
-// shift page; Confirm doesn't. Give away or swap is on Requests (B13).
+// shift page (a home shift's is the Home shift page, B14); Confirm doesn't. Give away or swap is on Requests (B13).
 import { useNavigate } from "@tanstack/react-router";
 import { fmtSpan } from "@/lib/scheduler/board-model";
 import { hhsVisitLabel } from "@/lib/scheduler/hhs-visit";
+import { isHomeShift } from "@/lib/scheduler/home-notes";
 import { placeLine, shiftButtons, type MyShift } from "@/lib/scheduler/phone";
 import { CodeTag, Pill } from "@/components/scheduler/board/board-ui";
 import { ConfirmButton } from "./today-card";
@@ -13,7 +14,11 @@ export function ScheduleRow({ s, orgId, now }: { s: MyShift; orgId: string; now:
   const b = shiftButtons(s, { now, clockedIn: false });
   const code = (s.service_code ?? "").toUpperCase();
   const open = () => {
-    if (b.details) void navigate({ to: "/dashboard/shift/$shiftId", params: { shiftId: s.id } });
+    if (!b.details) return;
+    void navigate({
+      to: isHomeShift(s) ? "/dashboard/home-shift/$shiftId" : "/dashboard/shift/$shiftId",
+      params: { shiftId: s.id },
+    });
   };
   return (
     <div

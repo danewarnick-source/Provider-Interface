@@ -108,14 +108,20 @@ test("shiftButtons: a call-out hides Confirm, Clock in and Can't make it", () =>
   assert.deepEqual(b, { confirm: false, clockIn: false, cantMakeIt: false, details: true });
 });
 
-test("shiftButtons: a home shift with no client has no Clock in or Details", () => {
+test("shiftButtons: a home shift with no client gets Clock in and Details (B14)", () => {
   const b = shiftButtons(mine("h", { client_id: null, team_id: "maple" }), {
     now: new Date("2026-12-10T21:45:00.000Z"),
     clockedIn: false,
   });
-  assert.equal(b.clockIn, false);
-  assert.equal(b.details, false);
+  assert.equal(b.clockIn, true);
+  assert.equal(b.details, true);
   assert.equal(b.confirm, true);
+  const nowhere = shiftButtons(mine("n", { client_id: null, team_id: null }), {
+    now: new Date("2026-12-10T21:45:00.000Z"),
+    clockedIn: false,
+  });
+  assert.equal(nowhere.clockIn, false);
+  assert.equal(nowhere.details, false);
 });
 
 test("toConfirm skips confirmed, past and called-out shifts", () => {

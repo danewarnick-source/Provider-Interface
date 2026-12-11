@@ -39,7 +39,8 @@ import { NoteTriggerPrompt } from "@/components/residential/note-trigger-prompt"
 import { GiveMeds, type GiveMedsStatus } from "@/components/medications/give-meds/give-meds";
 import { NectarShiftNoteDraft } from "@/components/nectar/nectar-shift-note-draft";
 import { NectarCompletenessErrors } from "@/components/nectar/nectar-completeness-errors";
-import { NECTAR_DRAFT_MIN_WORDS, countNoteWords } from "@/lib/nectar-note-gate";
+import { countNoteWords } from "@/lib/nectar-note-gate";
+import { useNoteMinWords } from "@/hooks/use-note-min-words";
 import {
   type CompletenessItem,
   COMPLETENESS_PASS_FEEDBACK,
@@ -257,7 +258,7 @@ function DailyNoteTab({
   const picked = supports.options.filter((o) => goals.includes(o.supportId));
   const goalLabels = picked.map((o) => o.label);
 
-  const MIN_WORDS = NECTAR_DRAFT_MIN_WORDS;
+  const MIN_WORDS = useNoteMinWords();
   const words     = countNoteWords(note);
   const narrativeOk = words >= MIN_WORDS;
   const hasGoal     = picked.length > 0;
@@ -312,7 +313,7 @@ function DailyNoteTab({
     if (!hasGoal) { toast.error("Select at least one PCSP goal."); return; }
     if (!narrativeOk) {
       setShowNarrativeError(true);
-      setCompletenessErrors([localWordCountCheck(note)]);
+      setCompletenessErrors([localWordCountCheck(note, MIN_WORDS)]);
       return;
     }
     if (!triggersResolved) {
@@ -341,7 +342,7 @@ function DailyNoteTab({
     setAiBusy(true);
     try {
       const result = await evalFn({
-        data: { narrative: note, goals: goalLabels, clientFirstName: client.first_name, serviceCode: "HHS" },
+        data: { organizationId: orgId, narrative: note, goals: goalLabels, clientFirstName: client.first_name, serviceCode: "HHS" },
       });
       if (result.status !== "Verified") {
         setCompletenessErrors(result.checks.filter((c) => !c.passed));

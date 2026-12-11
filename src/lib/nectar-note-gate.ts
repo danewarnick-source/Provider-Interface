@@ -1,5 +1,6 @@
-/** Minimum staff words before NECTAR will draft a progress note. */
-export const NECTAR_DRAFT_MIN_WORDS = 30;
+// Word counting for staff notes, and when NECTAR may draft a 1:1 progress
+// note: once the staff member has written the agency's note minimum
+// (note-minimum.ts; Scheduling settings › Notes).
 
 export function countNoteWords(text: string): number {
   const t = text.trim();
@@ -7,6 +8,6 @@ export function countNoteWords(text: string): number {
   return t.split(/\s+/).filter(Boolean).length;
 }
 
-export function nectarDraftReady(text: string): boolean {
-  return countNoteWords(text) >= NECTAR_DRAFT_MIN_WORDS;
+export function nectarDraftReady(text: string, minWords: number): boolean {
+  return countNoteWords(text) >= minWords;
 }

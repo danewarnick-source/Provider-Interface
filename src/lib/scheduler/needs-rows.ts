@@ -1,5 +1,6 @@
-// Needs you rows about people and paperwork (B5): punch fixes, cards, the
-// 1056 outlook and overtime, plus the input every row builder reads. Pure.
+// Needs you rows about people and paperwork (B5): punch fixes, notes overrides
+// asked at a home shift's clock-out (B14), cards, the 1056 outlook and
+// overtime, plus the input every row builder reads. Pure.
 // buildNeeds (needs-list.ts) calls these after the shift rows.
 import { fmtDay, outlookMessage, type Outlook } from "./auth-outlook.ts";
 import type { BoardShift } from "./board-model.ts";
@@ -7,6 +8,7 @@ import type { ShiftPunch } from "./late-punch.ts";
 import type { ApprovalHome } from "./needs-approvers.ts";
 import type { CardFinding } from "./needs-cards.ts";
 import type { NeedItem } from "./needs-items.ts";
+import { overridesWaiting } from "./punch-history.ts";
 import type { Gap } from "./coverage.ts";
 import type { AwayHome, AwayShift } from "./host-away.ts";
 import { dayKey } from "./time.ts";
@@ -76,6 +78,14 @@ export type NeedsInput = {
     /** Manual_Entry with no fix: a missed punch the team member added (B13). */
     shift_entry_type?: string | null;
   }>;
+  /** Home-shift punches with a notes override asked (B14); the home is the linked shift's. */
+  overrideAsks?: ReadonlyArray<{
+    id: string;
+    staff_id: string;
+    clock_in_timestamp: string;
+    team_id: string | null;
+    edit_audit_history_log: unknown;
+  }>;
   cards: readonly CardFinding[];
   outlook: ReadonlyArray<{ clientId: string; code: string; unit: string; outlook: Outlook }>;
   otHours: number;
@@ -137,6 +147,33 @@ export function punchFixRows(i: NeedsInput, name: Namer): NeedItem[] {
     });
   }
 
+  return out;
+}
+
+/** "Notes short · override asked": one row per punch while any resident still waits. */
+export function overrideRows(i: NeedsInput, name: Namer): NeedItem[] {
+  const out: NeedItem[] = [];
+  for (const p of i.overrideAsks ?? []) {
+    const waiting = overridesWaiting(p.edit_audit_history_log);
+    if (!waiting.length) continue;
+    const home = (p.team_id && i.teams.get(p.team_id)?.name) || "Home";
+    const who = first(name(p.staff_id));
+    const people = waiting.map((w) => w.clientName || "a resident").join(", ");
+    out.push({
+      key: `notes_override:${p.id}`,
+      kind: "notes_override",
+      level: "warn",
+      tier: 2,
+      at: p.clock_in_timestamp,
+      title: `${who} · ${home} · ${fmtDay(dayKey(p.clock_in_timestamp))}`,
+      why: `${who}'s notes were under the minimum for ${people} at clock-out. Give the override with your reason, or talk with ${who} first.`,
+      staffId: p.staff_id,
+      refId: p.id,
+      approve: i.viewer.canEditTimesheets
+        ? { ok: true }
+        : { ok: false, reason: "Needs Timesheets edit access." },
+    });
+  }
   return out;
 }
 

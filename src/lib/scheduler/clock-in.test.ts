@@ -107,3 +107,18 @@ test("the punch pad saves the link and the reason on the punch", () => {
   assert.match(pad, /scheduled_shift_id: +rules\.scheduledShiftId/);
   assert.match(pad, /override_reason: +rules\.reason/);
 });
+
+test("an open home-shift punch refuses a punch-pad clock-in (one punch at a time, B14)", async () => {
+  const open = {
+    staff_id: "staff-1",
+    shift_entry_type: "Home_Shift",
+    clock_in_timestamp: at(14),
+    clock_out_timestamp: null,
+  };
+  const { db } = fakeDb(facts([shift("sched-1", 15, 18)], { evv_timesheets: [open] }));
+  assert.match((await check(db)).refusal ?? "", /clocked in to a home shift/);
+  // A forgotten punch from days ago is fixed separately; it doesn't block today.
+  const old = { ...open, clock_in_timestamp: "2026-10-11T16:00:00Z" };
+  const { db: db2 } = fakeDb(facts([shift("sched-1", 15, 18)], { evv_timesheets: [old] }));
+  assert.equal((await check(db2)).refusal, null);
+});

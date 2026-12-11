@@ -1,8 +1,8 @@
 // Builds the Needs you list (B5) from what needs.server.ts loaded. Pure: every
 // row, its words and whether this viewer may act on it. This file makes the
 // shift rows (call-outs, late and missed clock-ins, open shifts and claims,
-// swaps, give-aways (B13), time off); needs-rows.ts makes the rest (punch fixes, cards, 1056,
-// overtime), needs-gaps.ts the coverage gaps at homes and needs-host-away.ts
+// swaps, give-aways (B13), time off); needs-rows.ts makes the rest (punch fixes, notes
+// overrides (B14), cards, 1056, overtime), needs-gaps.ts the coverage gaps at homes and needs-host-away.ts
 // the host away rows (B7b). Kinds, tags and
 // order are needs-items.ts; late/missed is late-punch.ts; who approves is
 // needs-approvers.ts. Office screen only: rows
@@ -18,6 +18,7 @@ import {
   cardRows,
   clock,
   first,
+  overrideRows,
   overtimeRows,
   punchFixRows,
   type NeedsInput,
@@ -222,6 +223,7 @@ export function buildNeeds(i: NeedsInput): NeedItem[] {
     ...gapRows(i.gaps ?? [], i.shifts, i.teams, i.offers, i.now),
     ...hostAwayRows(i),
     ...punchFixRows(i, name),
+    ...overrideRows(i, name),
     ...cardRows(i, name),
     ...authRows(i),
     ...overtimeRows(i, name, hoursNow),

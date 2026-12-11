@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "@tanstack/react-router";
 import { toast } from "sonner";
-import { useActiveShift, useStaleOpenPunch } from "@/hooks/use-active-shift";
+import { useActiveShift, useStaleOpenPunch, type ActiveShift } from "@/hooks/use-active-shift";
 import { openPunchDateLabel } from "@/lib/scheduler/open-punch";
 import { useGeneralShift } from "@/hooks/use-general-shift";
 import { useLivePayPeriod } from "@/hooks/use-nectar-pay-period";
@@ -31,8 +31,9 @@ function fmtElapsed(ms: number) {
 }
 
 /**
- * Persistent "clocked-in" status bar. Surfaces either an EVV client shift
- * (from `evv_timesheets`) or a non-client general work shift (`general_shifts`).
+ * Persistent "clocked-in" status bar. Surfaces either an EVV client shift or
+ * a home shift (B14), both from `evv_timesheets`, or a non-client general
+ * work shift (`general_shifts`).
  * Rendered just above the bottom tab bar via the staff mobile shell or the
  * desktop preview frame.
  */
@@ -46,6 +47,21 @@ export function ActiveShiftBar({ framed = false }: { framed?: boolean }) {
   const [stopping, setStopping] = useState(false);
 
   const live = useLivePayPeriod();
+
+  /** A home-shift punch opens its Home shift page; a client punch opens the punch pad. */
+  const openPunch = (p: ActiveShift) =>
+    p.home_shift && p.scheduled_shift_id
+      ? navigate({
+          to: "/dashboard/home-shift/$shiftId",
+          params: { shiftId: p.scheduled_shift_id },
+        })
+      : p.client_id
+        ? navigate({
+            to: "/dashboard/workspace/$clientId",
+            params: { clientId: p.client_id },
+            search: staffClockOutSearch(p.service_type_code),
+          })
+        : navigate({ to: "/dashboard/schedule" });
 
   const isClient = !!active;
   const isGeneral = !active && !!general;
@@ -68,13 +84,7 @@ export function ActiveShiftBar({ framed = false }: { framed?: boolean }) {
       >
         <button
           type="button"
-          onClick={() =>
-            navigate({
-              to: "/dashboard/workspace/$clientId",
-              params: { clientId: stale.client_id },
-              search: staffClockOutSearch(stale.service_type_code),
-            })
-          }
+          onClick={() => openPunch(stale)}
           className="flex w-full items-center gap-3 px-3 py-2 text-left"
         >
           <p className="min-w-0 flex-1 text-[13px] font-semibold">
@@ -94,18 +104,16 @@ export function ActiveShiftBar({ framed = false }: { framed?: boolean }) {
   const elapsed = fmtElapsed(now - new Date(startIso).getTime());
   const title = isClient ? `Clocked in · ${active!.client_name}` : `Clocked in · ${general!.category}`;
   const subtitle = isClient
-    ? `${active!.evv_live ? "EVV live" : "EVV pending"} · ${active!.service_type_code}`
+    ? active!.home_shift
+      ? `Home shift · ${active!.service_type_code}`
+      : `${active!.evv_live ? "EVV live" : "EVV pending"} · ${active!.service_type_code}`
     : "Non-client work · no EVV";
 
   const open = () => {
     if (isClient) {
-      // Open the Shift Verification form (verify=1). The bar never
-      // finalizes the punch itself.
-      navigate({
-        to: "/dashboard/workspace/$clientId",
-        params: { clientId: active!.client_id },
-        search: staffClockOutSearch(active!.service_type_code),
-      });
+      // Open the Shift Verification form (verify=1), or the Home shift page.
+      // The bar never finalizes the punch itself.
+      void openPunch(active!);
     } else {
       navigate({ to: "/dashboard/timeclock" });
     }

@@ -80,14 +80,15 @@ export type ShiftButtons = {
 
 /**
  * Which buttons a shift shows. Confirm: published, not confirmed, not over.
- * Clock in: from 30 min before until the end, with a client to punch for.
- * Can't make it: not clocked in, not called out, not over. Details: the shift
- * page, which is a client's page.
+ * Clock in: from 30 min before until the end, with a client to punch for or
+ * a home (a home shift, B14). Can't make it: not clocked in, not called out,
+ * not over. Details: the client's shift page, or the Home shift page.
  */
 export function shiftButtons(
   s: Pick<
     MyShift,
     | "client_id"
+    | "team_id"
     | "service_code"
     | "starts_at"
     | "ends_at"
@@ -103,13 +104,13 @@ export function shiftButtons(
   return {
     confirm: s.published && !s.confirmed_at && !s.called_out && !over,
     clockIn:
-      !!s.client_id &&
+      (!!s.client_id || !!s.team_id) &&
       !!(s.service_code ?? "").trim() &&
       inWindow &&
       !opts.clockedIn &&
       !s.called_out,
     cantMakeIt: !opts.clockedIn && !s.called_out && !over,
-    details: !!s.client_id,
+    details: !!s.client_id || !!s.team_id,
   };
 }
 

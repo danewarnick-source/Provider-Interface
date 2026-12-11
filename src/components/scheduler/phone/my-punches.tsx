@@ -51,7 +51,10 @@ function useMyPunches(orgId: string) {
       if (error) throw error;
       const punches = (data ?? []) as MyPunch[];
       const names = punches.length ? await clientNames({ data: { organizationId: orgId } }) : {};
-      return punches.map((p) => ({ ...p, client: names[p.client_id] ?? "" }));
+      return punches.map((p) => ({
+        ...p,
+        client: p.client_id ? (names[p.client_id] ?? "") : "Home shift",
+      }));
     },
   });
 }

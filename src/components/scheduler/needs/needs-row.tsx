@@ -6,7 +6,7 @@
 // elsewhere, finds staff or cancels coverage no longer needed (B7b); a missed
 // visit's "They worked it: add the punch" opens Add a punch on that shift
 // (B9; the row clears once the punch exists); a give-away is split or kept
-// (B13); the escalation line and Start /
+// (B13); a notes override is given with a reason (B14); the escalation line and Start /
 // Stop escalation are EscalationControls. A button the viewer can't use is
 // disabled and says why underneath.
 import { useState } from "react";
@@ -18,6 +18,7 @@ import { newDraft } from "@/components/scheduler/board/add-draft";
 import { onCalendar } from "@/lib/scheduler/coverage";
 import { AddPunchDialog } from "@/components/scheduler/time/add-punch-dialog";
 import { EscalationControls } from "./escalation-controls";
+import { GiveOverrideDialog } from "./give-override";
 import { Actions, Row, TAG_COLOR, type Act } from "./needs-row-parts";
 import type { NeedsActions } from "./use-needs-actions";
 
@@ -29,6 +30,7 @@ export function NeedsRow({ item: i, act }: { item: NeedItem; act: NeedsActions }
   const nav = useNavigate();
   const [phone, setPhone] = useState(false);
   const [adding, setAdding] = useState(false);
+  const [overriding, setOverriding] = useState(false);
   const canPunch = useAccess().canCategory("timesheets", "edit");
   const loaded = !!i.shiftId && b.shifts.some((s) => s.id === i.shiftId);
   const shift = b.shifts.find((s) => s.id === i.shiftId);
@@ -111,6 +113,7 @@ export function NeedsRow({ item: i, act }: { item: NeedItem; act: NeedsActions }
       { label: "Approve fix", onClick: () => act.approveFix(i.key, i.refId!), off: decide },
       { label: "Ask for more detail", onClick: () => act.moreDetail(i.key, i.refId!), off: decide },
     ],
+    notes_override: [{ label: "Give override", onClick: () => setOverriding(true), off: decide }],
     card_expired: [],
     card_expiring: [],
     auth: [
@@ -201,6 +204,15 @@ export function NeedsRow({ item: i, act }: { item: NeedItem; act: NeedsActions }
       {adding && (
         <div onClick={(e) => e.stopPropagation()}>
           <AddPunchDialog shiftId={i.shiftId} onClose={() => setAdding(false)} />
+        </div>
+      )}
+      {overriding && (
+        <div onClick={(e) => e.stopPropagation()}>
+          <GiveOverrideDialog
+            orgId={b.orgId}
+            timesheetId={i.refId!}
+            onClose={() => setOverriding(false)}
+          />
         </div>
       )}
       {phone && (

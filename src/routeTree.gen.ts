@@ -149,6 +149,7 @@ import { Route as DashboardHiveExecStatesRouteImport } from './routes/dashboard.
 import { Route as DashboardHiveExecTicketsRouteImport } from './routes/dashboard.hive-exec.tickets'
 import { Route as DashboardHiveExecUpgradeRequestsRouteImport } from './routes/dashboard.hive-exec.upgrade-requests'
 import { Route as DashboardHiveTrainingIndexRouteImport } from './routes/dashboard.hive-training.index'
+import { Route as DashboardHomeShiftShiftIdRouteImport } from './routes/dashboard.home-shift.$shiftId'
 import { Route as DashboardHomesIndexRouteImport } from './routes/dashboard.homes.index'
 import { Route as DashboardHrAdminSettingsRouteImport } from './routes/dashboard.hr-admin.settings'
 import { Route as DashboardHubClientsRouteImport } from './routes/dashboard.hub.clients'
@@ -944,6 +945,12 @@ const DashboardHiveTrainingIndexRoute =
     path: '/hive-training/',
     getParentRoute: () => DashboardRoute,
   } as any)
+const DashboardHomeShiftShiftIdRoute =
+  DashboardHomeShiftShiftIdRouteImport.update({
+    id: '/home-shift/$shiftId',
+    path: '/home-shift/$shiftId',
+    getParentRoute: () => DashboardRoute,
+  } as any)
 const DashboardHomesIndexRoute = DashboardHomesIndexRouteImport.update({
   id: '/homes/',
   path: '/homes/',
@@ -1373,6 +1380,7 @@ export interface FileRoutesByFullPath {
   '/dashboard/hive-exec/states': typeof DashboardHiveExecStatesRouteWithChildren
   '/dashboard/hive-exec/tickets': typeof DashboardHiveExecTicketsRoute
   '/dashboard/hive-exec/upgrade-requests': typeof DashboardHiveExecUpgradeRequestsRoute
+  '/dashboard/home-shift/$shiftId': typeof DashboardHomeShiftShiftIdRoute
   '/dashboard/hr-admin/settings': typeof DashboardHrAdminSettingsRoute
   '/dashboard/hub/clients': typeof DashboardHubClientsRoute
   '/dashboard/hub/documentation': typeof DashboardHubDocumentationRoute
@@ -1558,6 +1566,7 @@ export interface FileRoutesByTo {
   '/dashboard/hive-exec/states': typeof DashboardHiveExecStatesRouteWithChildren
   '/dashboard/hive-exec/tickets': typeof DashboardHiveExecTicketsRoute
   '/dashboard/hive-exec/upgrade-requests': typeof DashboardHiveExecUpgradeRequestsRoute
+  '/dashboard/home-shift/$shiftId': typeof DashboardHomeShiftShiftIdRoute
   '/dashboard/hr-admin/settings': typeof DashboardHrAdminSettingsRoute
   '/dashboard/hub/clients': typeof DashboardHubClientsRoute
   '/dashboard/hub/documentation': typeof DashboardHubDocumentationRoute
@@ -1752,6 +1761,7 @@ export interface FileRoutesById {
   '/dashboard/hive-exec/states': typeof DashboardHiveExecStatesRouteWithChildren
   '/dashboard/hive-exec/tickets': typeof DashboardHiveExecTicketsRoute
   '/dashboard/hive-exec/upgrade-requests': typeof DashboardHiveExecUpgradeRequestsRoute
+  '/dashboard/home-shift/$shiftId': typeof DashboardHomeShiftShiftIdRoute
   '/dashboard/hr-admin/settings': typeof DashboardHrAdminSettingsRoute
   '/dashboard/hub/clients': typeof DashboardHubClientsRoute
   '/dashboard/hub/documentation': typeof DashboardHubDocumentationRoute
@@ -1947,6 +1957,7 @@ export interface FileRouteTypes {
     | '/dashboard/hive-exec/states'
     | '/dashboard/hive-exec/tickets'
     | '/dashboard/hive-exec/upgrade-requests'
+    | '/dashboard/home-shift/$shiftId'
     | '/dashboard/hr-admin/settings'
     | '/dashboard/hub/clients'
     | '/dashboard/hub/documentation'
@@ -2132,6 +2143,7 @@ export interface FileRouteTypes {
     | '/dashboard/hive-exec/states'
     | '/dashboard/hive-exec/tickets'
     | '/dashboard/hive-exec/upgrade-requests'
+    | '/dashboard/home-shift/$shiftId'
     | '/dashboard/hr-admin/settings'
     | '/dashboard/hub/clients'
     | '/dashboard/hub/documentation'
@@ -2325,6 +2337,7 @@ export interface FileRouteTypes {
     | '/dashboard/hive-exec/states'
     | '/dashboard/hive-exec/tickets'
     | '/dashboard/hive-exec/upgrade-requests'
+    | '/dashboard/home-shift/$shiftId'
     | '/dashboard/hr-admin/settings'
     | '/dashboard/hub/clients'
     | '/dashboard/hub/documentation'
@@ -3411,6 +3424,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof DashboardHiveTrainingIndexRouteImport
       parentRoute: typeof DashboardRoute
     }
+    '/dashboard/home-shift/$shiftId': {
+      id: '/dashboard/home-shift/$shiftId'
+      path: '/home-shift/$shiftId'
+      fullPath: '/dashboard/home-shift/$shiftId'
+      preLoaderRoute: typeof DashboardHomeShiftShiftIdRouteImport
+      parentRoute: typeof DashboardRoute
+    }
     '/dashboard/homes/': {
       id: '/dashboard/homes/'
       path: '/homes'
@@ -4083,6 +4103,7 @@ interface DashboardRouteChildren {
   DashboardEmployeesHireDatesRoute: typeof DashboardEmployeesHireDatesRoute
   DashboardEmployeesNewRoute: typeof DashboardEmployeesNewRoute
   DashboardHhsHubClientIdRoute: typeof DashboardHhsHubClientIdRoute
+  DashboardHomeShiftShiftIdRoute: typeof DashboardHomeShiftShiftIdRoute
   DashboardHubClientsRoute: typeof DashboardHubClientsRoute
   DashboardHubDocumentationRoute: typeof DashboardHubDocumentationRoute
   DashboardHubEmployeesRoute: typeof DashboardHubEmployeesRoute
@@ -4166,6 +4187,7 @@ const DashboardRouteChildren: DashboardRouteChildren = {
   DashboardEmployeesHireDatesRoute: DashboardEmployeesHireDatesRoute,
   DashboardEmployeesNewRoute: DashboardEmployeesNewRoute,
   DashboardHhsHubClientIdRoute: DashboardHhsHubClientIdRoute,
+  DashboardHomeShiftShiftIdRoute: DashboardHomeShiftShiftIdRoute,
   DashboardHubClientsRoute: DashboardHubClientsRoute,
   DashboardHubDocumentationRoute: DashboardHubDocumentationRoute,
   DashboardHubEmployeesRoute: DashboardHubEmployeesRoute,
