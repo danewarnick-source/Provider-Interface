@@ -39,19 +39,20 @@ export const Route = createFileRoute("/dashboard/shift/$shiftId")({
   component: ShiftOverviewPage,
 });
 
+// RHS (staffed homes) is the one continuous code: one block punch for the shift.
+const CONTINUOUS_CODE = "RHS";
+
 type Shift = {
   id: string;
   organization_id: string;
   staff_id: string;
   client_id: string;
-  code_id: string | null;
   service_code: string | null;
   starts_at: string;
   ends_at: string;
   status: string;
   notes: string | null;
   client: { first_name: string | null; last_name: string | null; client_photo_url: string | null; date_of_birth: string | null; phone_number: string | null; physical_address: string | null; special_directions: string | null; medicaid_id: string | null } | null;
-  code: { id: string; code: string; label: string | null; kind: string } | null;
 };
 
 function ShiftOverviewPage() {
@@ -66,7 +67,7 @@ function ShiftOverviewPage() {
       const { data, error } = await supabase
         .from("scheduled_shifts")
         .select(
-          "id, organization_id, staff_id, client_id, code_id, service_code, starts_at, ends_at, status, notes, client:client_id(first_name,last_name,client_photo_url,date_of_birth,phone_number,physical_address,special_directions,medicaid_id), code:code_id(id,code,label,kind)",
+          "id, organization_id, staff_id, client_id, service_code, starts_at, ends_at, status, notes, client:client_id(first_name,last_name,client_photo_url,date_of_birth,phone_number,physical_address,special_directions,medicaid_id)",
         )
         .eq("id", shiftId)
         .maybeSingle();
@@ -83,10 +84,10 @@ function ShiftOverviewPage() {
   }
 
   const clientName = `${shift.client?.first_name ?? ""} ${shift.client?.last_name ?? ""}`.trim() || "Client";
-  const codeLabel = shift.code?.code ?? shift.service_code ?? "—";
-  const isContinuous = shift.code?.kind === "continuous";
+  const codeLabel = shift.service_code ?? "—";
+  const isContinuous = (shift.service_code ?? "").toUpperCase() === CONTINUOUS_CODE;
 
-  const visitCode = (shift.code?.code ?? shift.service_code ?? "").toUpperCase();
+  const visitCode = (shift.service_code ?? "").toUpperCase();
   const isHhsSupportVisit = visitCode === "HHS";
 
   return (
@@ -114,7 +115,7 @@ function ShiftOverviewPage() {
       <ActiveClockPanel shift={shift} userId={user?.id} />
       {isContinuous && <RhsOverviewPanel shift={shift} />}
       <ShiftReportPanel shift={shift} userId={user?.id} />
-      <MedsReadOnlyList clientId={shift.client_id} serviceCode={shift.code?.code ?? shift.service_code ?? null} />
+      <MedsReadOnlyList clientId={shift.client_id} serviceCode={shift.service_code ?? null} />
       <MarPanel shift={shift} />
       <CalloutPanel shift={shift} userId={user?.id} />
     </div>
@@ -170,7 +171,7 @@ function HhsSupportHoursNote({
 function ClientProfileCard({ shift, clientName }: { shift: Shift; clientName: string }) {
   const c = shift.client;
   const emergency = primaryContact(useClientContacts(shift.client_id).data ?? [], "emergency");
-  const shiftCode = shift.code?.code ?? shift.service_code ?? null;
+  const shiftCode = shift.service_code ?? null;
   const goals = useClientCareData(shift.client_id, shiftCode).data?.visibility.goalsForStaff ?? [];
   return (
     <section className="rounded-xl border border-border bg-card p-4">
@@ -225,8 +226,8 @@ function ClientProfileCard({ shift, clientName }: { shift: Shift; clientName: st
 // workspace punch pad, which runs the geofence, authorization, and shift
 // verification checks, with this shift's own service code preselected.
 function ActiveClockPanel({ shift, userId }: { shift: Shift; userId?: string }) {
-  const code = (shift.code?.code ?? shift.service_code ?? "").toUpperCase();
-  const isContinuous = shift.code?.kind === "continuous";
+  const code = (shift.service_code ?? "").toUpperCase();
+  const isContinuous = (shift.service_code ?? "").toUpperCase() === CONTINUOUS_CODE;
 
   const { data: activePunch } = useQuery({
     enabled: !!userId && !!code,
@@ -280,7 +281,7 @@ function ActiveClockPanel({ shift, userId }: { shift: Shift; userId?: string }) 
 }
 
 function RhsOverviewPanel({ shift }: { shift: Shift }) {
-  const code = shift.code?.code ?? shift.service_code ?? "";
+  const code = shift.service_code ?? "";
   const { data } = useQuery({
     enabled: !!code,
     queryKey: ["rhs-overview", shift.client_id, code],
@@ -356,7 +357,6 @@ function ShiftReportPanel({ shift, userId }: { shift: Shift; userId?: string }) 
         scheduled_shift_id: shift.id,
         staff_id: userId,
         client_id: shift.client_id,
-        code_id: shift.code_id,
         narrative: narrative || existing?.narrative,
         incidents: incident ? [{ note: incident, at: new Date().toISOString() }] : existing?.incidents ?? [],
         submitted_at: submit ? new Date().toISOString() : existing?.submitted_at ?? null,
@@ -397,7 +397,7 @@ function MarPanel({ shift }: { shift: Shift }) {
   return (
     <section className="rounded-xl border border-border bg-card p-4">
       <h2 className="text-sm font-semibold mb-2 flex items-center gap-2"><Pill className="h-4 w-4" /> Give meds</h2>
-      <GiveMeds clientId={shift.client_id} serviceContext={shift.code?.code ?? shift.service_code ?? null} scheduledShiftId={shift.id} />
+      <GiveMeds clientId={shift.client_id} serviceContext={shift.service_code ?? null} scheduledShiftId={shift.id} />
     </section>
   );
 }
